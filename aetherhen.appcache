@@ -1,0 +1,10 @@
+CACHE MANIFEST
+# AETHERHEN landing page cache v4
+
+CACHE:
+/
+index.html
+assets/aetherhen-background.png
+
+NETWORK:
+*
