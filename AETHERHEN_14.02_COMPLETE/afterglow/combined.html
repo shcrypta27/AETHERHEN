@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="en" manifest="combined.appcache">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <title>Wobkot + Afterglow - PS4 14.02</title>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        transition: none !important;
+      }
+      :root {
+        --bg: #09090b;
+        --panel: #111113;
+        --border: #222226;
+        --text: #fafafa;
+        --muted: #71717a;
+        --dim: #3f3f46;
+        --ok: #6ee7a0;
+        --bad: #f87171;
+        --warn: #e9d58a;
+        --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        line-height: 1.5;
+        text-transform: lowercase;
+        -webkit-font-smoothing: antialiased;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 24px;
+        border-bottom: 1px solid var(--border);
+      }
+      .brand {
+        text-transform: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+      .brand-icon {
+        position: relative;
+        display: block;
+        width: 15px;
+        height: 15px;
+        border: 2px solid var(--text);
+        background: transparent;
+      }
+      .brand-icon::after {
+        content: "";
+        position: absolute;
+        inset: 3px;
+        background: var(--text);
+        animation: brand-blink 2.4s ease-in-out infinite;
+      }
+      @keyframes brand-blink {
+        0%,
+        70% {
+          opacity: 1;
+        }
+        85%,
+        100% {
+          opacity: 0.15;
+        }
+      }
+      .header-meta {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        gap: 16px;
+      }
+      .card {
+        width: 100%;
+        max-width: 520px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        padding: 28px;
+        text-align: center;
+      }
+      .card.tappable {
+        cursor: pointer;
+      }
+      .card.tappable:hover {
+        border-color: var(--muted);
+      }
+      .icon {
+        position: relative;
+        width: 56px;
+        height: 56px;
+        margin: 0 auto 18px;
+        border: 2px solid var(--dim);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--muted);
+        font-size: 26px;
+        font-weight: 700;
+        line-height: 1;
+        font-family: var(--mono);
+      }
+      .icon .ring {
+        display: none;
+        position: absolute;
+        inset: -2px;
+        border: 2px solid var(--muted);
+        border-radius: 50%;
+      }
+      .icon.running {
+        border-color: var(--text);
+        color: var(--text);
+      }
+      .icon.running .ring {
+        display: block;
+        animation: pulse 1.6s ease-out infinite;
+      }
+      @keyframes pulse {
+        0% {
+          box-shadow: 0 0 0 0 rgba(250, 250, 250, 0.35);
+        }
+        70% {
+          box-shadow: 0 0 0 14px rgba(250, 250, 250, 0);
+        }
+        100% {
+          box-shadow: 0 0 0 0 rgba(250, 250, 250, 0);
+        }
+      }
+      .icon .glyph {
+        display: none;
+      }
+      .icon.running .glyph.dots {
+        display: block;
+      }
+      .icon.idle .glyph.play {
+        display: block;
+        width: 0;
+        height: 0;
+        margin-left: 4px;
+        border-left: 14px solid var(--muted);
+        border-top: 9px solid transparent;
+        border-bottom: 9px solid transparent;
+      }
+      .icon.done {
+        border-color: var(--ok);
+        color: var(--ok);
+      }
+      .icon.done .glyph.check {
+        display: block;
+        width: 20px;
+        height: 10px;
+        margin-top: -6px;
+        border-left: 3px solid var(--ok);
+        border-bottom: 3px solid var(--ok);
+        transform: rotate(-45deg);
+      }
+      .icon.fail {
+        border-color: var(--bad);
+        color: var(--bad);
+      }
+      .icon.fail .glyph.x {
+        display: block;
+        position: relative;
+        width: 24px;
+        height: 24px;
+      }
+      .icon.fail .glyph.x::before,
+      .icon.fail .glyph.x::after {
+        content: "";
+        position: absolute;
+        top: 10px;
+        left: 0;
+        width: 24px;
+        height: 3px;
+        background: var(--bad);
+      }
+      .icon.fail .glyph.x::before {
+        transform: rotate(45deg);
+      }
+      .icon.fail .glyph.x::after {
+        transform: rotate(-45deg);
+      }
+      .icon.warn {
+        border-color: var(--warn);
+        color: var(--warn);
+      }
+      .icon.warn .glyph.bang {
+        display: block;
+      }
+      h1 {
+        margin: 0 0 6px;
+        font-size: 24px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        color: var(--text);
+      }
+      h1.done {
+        color: var(--ok);
+      }
+      h1.fail {
+        color: var(--bad);
+      }
+      h1.warn {
+        color: var(--warn);
+      }
+      #status {
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 22px;
+        min-height: 20px;
+      }
+      #status.running {
+        color: var(--text);
+      }
+      #status.done {
+        color: var(--ok);
+      }
+      #status.fail {
+        color: var(--bad);
+      }
+      #status.warn {
+        color: var(--warn);
+      }
+      .progress-track {
+        width: 100%;
+        height: 2px;
+        background: var(--dim);
+        margin-bottom: 14px;
+      }
+      .progress-fill {
+        width: 0%;
+        height: 100%;
+        background: var(--text);
+      }
+      .progress-fill.done {
+        background: var(--ok);
+      }
+      .progress-fill.fail {
+        background: var(--bad);
+      }
+      #timing {
+        min-height: 18px;
+        margin-bottom: 4px;
+        color: var(--dim);
+        font: 12px/1.2 var(--mono);
+      }
+      #hint {
+        min-height: 16px;
+        color: var(--dim);
+        font-size: 12px;
+      }
+      .banner {
+        display: none;
+        margin: 14px 0 0;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        font-size: 12px;
+        line-height: 1.45;
+      }
+      .banner.warn {
+        border-color: #3d3621;
+        color: var(--warn);
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+        margin-top: 20px;
+      }
+      .actions.left {
+        justify-content: flex-start;
+        margin-top: 16px;
+      }
+      button.btn {
+        background: var(--text);
+        color: var(--bg);
+        border: 1px solid var(--text);
+        padding: 10px 18px;
+        font-family: var(--font);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        text-transform: lowercase;
+      }
+      button.btn:disabled {
+        background: var(--dim);
+        border-color: var(--dim);
+        color: var(--bg);
+        cursor: not-allowed;
+      }
+      a.btn {
+        display: inline-block;
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--text);
+        padding: 10px 18px;
+        font-size: 13px;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      a.btn:hover {
+        border-color: var(--muted);
+      }
+      button.btn.ghost,
+      .btn.ghost {
+        background: transparent;
+        border: 1px solid transparent;
+        color: var(--muted);
+      }
+      button.btn.ghost:hover,
+      .btn.ghost:hover {
+        color: var(--text);
+        border-color: transparent;
+      }
+      .btn.small {
+        padding: 8px 12px;
+        font-size: 12px;
+      }
+      .payload-summary {
+        margin-top: 14px;
+        color: var(--dim);
+        font: 12px/1.4 var(--mono);
+      }
+      .payload-summary b {
+        color: var(--muted);
+        font-weight: 600;
+      }
+      .payload-summary a {
+        color: var(--muted);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      #error {
+        display: none;
+        margin: 16px auto 0;
+        max-width: 640px;
+        padding: 11px 14px;
+        border: 1px solid #4a2222;
+        background: var(--bg);
+        color: var(--bad);
+        font: 11px/1.45 var(--mono);
+        text-align: left;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      #details {
+        display: none;
+      }
+      .details-card {
+        width: 100%;
+        max-width: 520px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        padding: 28px;
+        text-align: left;
+      }
+      .details-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+      }
+      .details-head h2 {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--text);
+      }
+      .details-card h3 {
+        margin: 16px 0 8px;
+        color: var(--dim);
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      .details-cols {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px;
+        margin-top: 4px;
+      }
+      .run-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 8px;
+        padding: 5px 0;
+        border-bottom: 1px solid var(--border);
+        font: 12px/1.4 var(--mono);
+        color: var(--dim);
+      }
+      .run-row b {
+        color: var(--text);
+        font-weight: 600;
+      }
+      .run-row .ok {
+        color: var(--ok);
+      }
+      .run-row .bad {
+        color: var(--bad);
+      }
+      .run-row .run-split {
+        color: var(--dim);
+        font-size: 11px;
+      }
+      .run-empty {
+        color: var(--dim);
+        font: 12px/1.4 var(--mono);
+      }
+      .muted {
+        color: var(--muted);
+        max-width: 70ch;
+        margin: 0 0 14px;
+      }
+      .steps {
+        list-style: none;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        margin: 0 0 12px;
+      }
+      .steps li {
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--dim);
+        padding: 9px 10px;
+        font-size: 12px;
+        line-height: 1.25;
+      }
+      .steps li strong {
+        display: block;
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 2px;
+      }
+      .steps li.active {
+        border-color: var(--muted);
+        color: var(--text);
+      }
+      .steps li.done {
+        border-color: #1f3a2c;
+        color: var(--ok);
+      }
+      .steps li.fail {
+        border-color: #4a2222;
+        color: var(--bad);
+      }
+      .steps li.skip {
+        opacity: 0.45;
+      }
+      .payload {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        margin: 0 0 12px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .payload label {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        padding: 7px 11px;
+        cursor: pointer;
+      }
+      .payload input {
+        width: 14px;
+        height: 14px;
+      }
+      .payload-note {
+        color: var(--dim);
+        font-size: 12px;
+      }
+      .note {
+        margin: 10px 0 0;
+        color: var(--warn);
+        font-size: 13px;
+      }
+      #history {
+        margin-top: 0;
+        min-height: 16px;
+        color: var(--dim);
+        font: 12px/1.4 var(--mono);
+        word-break: break-word;
+      }
+      #log-wrap {
+        margin-top: 12px;
+        display: none;
+      }
+      #console {
+        width: 100%;
+        height: 34vh;
+        min-height: 190px;
+        margin: 0;
+        padding: 12px;
+        overflow: auto;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        color: var(--muted);
+        font: 11px/1.45 var(--mono);
+        white-space: pre-wrap;
+      }
+      .foot {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: space-between;
+        color: var(--dim);
+        font-size: 11px;
+        margin-top: 4px;
+        padding: 0 4px;
+      }
+      .foot a {
+        color: var(--muted);
+        text-decoration: none;
+      }
+      .foot a:hover {
+        color: var(--text);
+      }
+      @media (max-width: 680px) {
+        header {
+          flex-wrap: wrap;
+          gap: 12px;
+          padding: 14px 16px;
+        }
+        .card,
+        .details-card {
+          padding: 18px 14px;
+        }
+        .steps {
+          gap: 5px;
+        }
+        .steps li {
+          padding: 7px 7px;
+          font-size: 11px;
+        }
+        .steps li strong {
+          font-size: 12px;
+        }
+        .details-cols {
+          gap: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true"></span>
+        <span>wobkot<span style="color: var(--muted)">+</span>afterglow</span>
+      </div>
+      <div class="header-meta">
+        <span id="fw">ps4</span>
+        <span>&middot;</span>
+        <span id="payload-meta">payload: goldhen</span>
+      </div>
+    </header>
+
+    <main>
+      <section id="card" class="card">
+        <div id="icon" class="icon running">
+          <div class="ring"></div>
+          <span class="glyph dots">&hellip;</span>
+          <span class="glyph play"></span>
+          <span class="glyph check"></span>
+          <span class="glyph x"></span>
+          <span class="glyph bang">!</span>
+        </div>
+
+        <h1 id="headline">wobkot + afterglow</h1>
+        <div id="status">starting&hellip;</div>
+        <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+        <div id="timing"></div>
+        <div id="hint"></div>
+        <div id="memnotice" class="banner warn">
+          if the browser warns about system memory, press <b>ok</b> &mdash;
+          the page may reload and continue on its own.
+        </div>
+
+        <div class="actions">
+          <button id="retry" class="btn" type="button" style="display: none">reload and retry</button>
+          <a id="fallback" class="btn" href="index.html" style="display: none">afterglow</a>
+          <button id="run-anyway" class="btn" type="button" style="display: none">run anyway</button>
+          <a id="menu" class="btn" href="../index.html?menu=1" style="display: none">menu</a>
+          <button id="toggle-details" class="btn ghost" type="button">details</button>
+        </div>
+
+        <div class="payload-summary">
+          payload: <b id="payload-name">goldhen</b> &nbsp;
+          <a href="#" id="change-payload">change</a>
+        </div>
+
+        <div id="error"></div>
+      </section>
+
+      <section id="details" class="details-card">
+        <div class="details-head">
+          <h2>details</h2>
+          <button id="hide-details" class="btn ghost small" type="button">hide</button>
+        </div>
+
+        <ol class="steps" id="progress">
+          <li id="step-webkit"><strong>1. browser</strong>webkit primitive</li>
+          <li id="step-validate"><strong>2. check</strong>offsets + rop</li>
+          <li id="step-kernel"><strong>3. kernel</strong>afterglow</li>
+          <li id="step-payload"><strong>4. payload</strong>goldhen / ps4-hen</li>
+        </ol>
+
+        <div class="details-cols">
+          <div>
+            <h3>payload</h3>
+            <div class="payload">
+              <label><input type="radio" name="payload" value="goldhen" checked /><span>goldhen</span></label>
+              <label><input type="radio" name="payload" value="hen" /><span>ps4-hen</span></label>
+              <label><input type="radio" name="payload" value="none" /><span>none</span></label>
+            </div>
+            <div class="payload-note">none = kernel open, no enabler</div>
+          </div>
+          <div>
+            <h3>recent runs</h3>
+            <div id="history"></div>
+          </div>
+        </div>
+
+        <p class="note">
+          close games &amp; save first. one attempt per boot &mdash; reboot after a
+          failure. memory prompt &rarr; press ok.
+        </p>
+
+        <div class="actions left">
+          <button id="toggle-log" class="btn ghost small" type="button">show log</button>
+          <a class="btn ghost small" href="index.html">afterglow fallback</a>
+        </div>
+        <div id="log-wrap"><pre id="console"></pre></div>
+      </section>
+
+    </main>
+
+    <footer id="foot" class="foot">
+      <span>wobkot: mit, ufm42 &nbsp; afterglow: agpl-3.0, well0nez</span>
+      <span><a href="https://github.com/odiecay/pwn">source</a></span>
+    </footer>
+
+    <script src="../src/combined.js?v=27" defer></script>
+  </body>
+</html>
