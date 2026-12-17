@@ -3,8 +3,7 @@
 Live copy: **https://odiecay.github.io/pwn/**  
 Source: **https://github.com/odiecay/pwn**
 
-A self-hosted browser toolkit for PS4 firmware **9.00 - 14.02** and PS5 (as
-provided by Wobkot).
+AETHERHEN v1.2 is a GitHub Pages-compatible browser toolkit for PS4 firmware **9.00 - 14.02**. Afterglow is bundled for 12.00–14.02; the legacy Wobkot/Lapse launcher covers 9.00–11.52 and requires a separately supplied compatible payload.
 
 The 14.02 path is the point of this build: it combines **Wobkot's WebKit
 primitive** with **Afterglow's kernel exploit**. The chain validates every
@@ -46,8 +45,7 @@ from the hub on a console the chain starts on its own.
 
 - Added a firmware-aware hub (`index.html`) and a single routing table
   (`src/strategy.js`). The original console page is now `legacy.html`.
-- Vendored Afterglow under `afterglow/` for PS4 12.00-14.02, with its own
-  `cache.appcache`, payloads and patch sets.
+- Vendored Afterglow under `afterglow/` for PS4 12.00-14.02, with payloads and firmware patch sets.
 - Added the chain (`afterglow/combined.html` + `src/combined.js`) that
   runs Wobkot's WebKit primitive and Afterglow's kernel stage. It starts
   immediately from the root URL, shows four progress stages and per-phase
@@ -60,10 +58,8 @@ from the hub on a console the chain starts on its own.
   first, so the kernel context's page tables are warm.
 - The spray buffers default to 3 MiB with a self-tuning ladder (down to 1 MiB
   after memory-error reloads) and a one-shot 4 MiB rescue if the groom misses.
-- Offline caching for the fast path (`afterglow/combined.appcache`): after the
-  first load, runs no longer need the network for the chain files.
-- PS5 support tracks upstream Wobkot (`src/ps5/impl.js` and `relapse.js`),
-  including the offline leak fix.
+- Network-only delivery: GitHub Pages serves the current files directly; no HTML5 AppCache or service worker is used.
+- PS5 support files track upstream Wobkot (`src/ps5/impl.js` and `relapse.js`); PS5 is not exposed as a supported AETHERHEN menu option.
 - Added the safe self-test (`primitive-test.html`), diagnostics (`diag.html`),
   a no-cache HTTP server (`host.py`) and the maintenance checks under `tools/`.
 - Retired the legacy Lapse path above PS4 11.52, since those firmwares are
@@ -143,7 +139,7 @@ retrying, or use **Afterglow**. If the log says the handles are
 
 ## Hosting on GitHub Pages
 
-The page is static. `host.py` is a convenience server: it adds the server-side
+The page is static and network-only. `host.py` is a convenience server: it adds the server-side
 302, no-cache headers and `/event` logging. GitHub Pages can host the same
 files; the client-side hub still routes by user agent.
 
@@ -198,8 +194,6 @@ start.cmd                   Windows: start the host
 check.cmd                   Windows: run the static checks
 afterglow/                  vendored Afterglow engine (theme restyled)
 afterglow/combined.html     chain UI (the fast path)
-afterglow/cache.appcache    offline cache: vendored engine
-afterglow/combined.appcache offline cache: hub, run page, chain scripts, payloads
 src/strategy.js             one firmware -> engine routing table
 src/combined.js             chain loader
 src/afterglow_host.js       Wobkot -> Afterglow adapter + validation
@@ -226,16 +220,11 @@ When upstream adds a firmware, update the vendored copy:
 ```powershell
 py tools/update_afterglow.py --check
 py tools/update_afterglow.py --apply
-py tools/manifest.py --check
 py tools/check.py
 ```
 
 `--apply` refuses to overwrite local changes unless `--force` is given.
-Both `afterglow/cache.appcache` and `afterglow/combined.appcache` must be
-regenerated after any edit to the files they list; `tools/manifest.py --write`
-does both in the same format as Afterglow's `make-manifest.sh`. Use `--force`
-only when you intentionally changed a vendored file and want upstream to
-replace it.
+The upstream Application Cache manifests have been removed from this build. The site uses normal online requests only.
 `tools/update_afterglow.py --apply` also regenerates `src/afterglow_fast.js`;
 if you change the generator, run `py tools/build_fast_engine.py --write`.
 

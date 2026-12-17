@@ -63,7 +63,6 @@ class Handler(SimpleHTTPRequestHandler):
         ".json": "application/json",
         ".bin": "application/octet-stream",
         ".wasm": "application/wasm",
-        ".appcache": "text/cache-manifest",
     }
 
     quiet = False
@@ -257,12 +256,10 @@ def self_test() -> int:
     base = f"http://127.0.0.1:{port}/"
     checks = [
         ("/", "text/html", None),
-        ("/aetherhen.appcache", "cache-manifest", None),
         ("/assets/aetherhen-background.png", "image/png", None),
         ("/legacy.html", "text/html", None),
         ("/afterglow/index.html", "text/html", None),
         ("/afterglow/combined.html", "text/html", None),
-        ("/afterglow/cache.appcache", "cache-manifest", "no-cache"),
         ("/afterglow/ps4_offsets.js", "javascript", "no-cache"),
         ("/afterglow/afterglow.js", "javascript", "no-cache"),
         ("/afterglow/patchset-1402.bin", "octet-stream", "no-cache"),
@@ -279,7 +276,7 @@ def self_test() -> int:
         url = base + path.lstrip("/")
         try:
             with urllib.request.urlopen(url, timeout=5) as response:
-                body = response.read(2048)
+                body = response.read()
                 status = response.status
                 content_type = response.headers.get("Content-Type", "")
                 cache = response.headers.get("Cache-Control", "")

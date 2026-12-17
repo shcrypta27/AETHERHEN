@@ -29,7 +29,6 @@
     { path: 'afterglow/int64.js', required: true },
     { path: 'afterglow/ps4_offsets.js', required: true },
     { path: 'afterglow/afterglow.js', required: true },
-    { path: 'afterglow/cache.appcache', required: true },
     { path: 'afterglow/patchset-1402.bin', required: true },
     { path: 'afterglow/goldhen.bin', required: true },
     { path: 'afterglow/hen.bin', required: false },

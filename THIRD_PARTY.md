@@ -31,8 +31,10 @@ not the same; keep the notices with the files if you redistribute this folder.
   The bundled file is the copy supplied by Afterglow.
 - `afterglow/hen.bin` - ps4-hen, as distributed by Afterglow. See Afterglow's
   README and TECHNICAL.md for the 14.00 patch note.
-- `src/ps4/payload.bin` is not bundled; if you add one, its license is whatever
-  its author says.
+- `src/ps4/payload.bin` is a second copy of the bundled GoldHEN v2.4b18.14
+  binary, provided for the legacy Wobkot/Lapse payload loader. It retains
+  GoldHEN's GPL-3.0 terms and provenance; source is
+  https://github.com/GoldHEN/GoldHEN.
 
 ## Combined distribution
 

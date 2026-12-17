@@ -1,4 +1,4 @@
-AETHERHEN v1.1 — PS4 12.00–14.02 LOCAL HOST
+AETHERHEN v1.2 — PS4 12.00–14.02 LOCAL HOST
 ==========================================
 
 This package combines the AETHERHEN retro launch screen with the Wobkot +

@@ -28,10 +28,6 @@
       "sha256": "ef31db7c8894a2256f1223a483078c0ad5ae3b3d10e3ea87429798af4af8fa9b",
       "size": 101210
     },
-    "cache.appcache": {
-      "sha256": "a86ffb62388a58bd3eaa9ed39533bdffd61ecde8f38045927ddc1307a8f86867",
-      "size": 1274
-    },
     "core.js": {
       "sha256": "ca9f4676176f50bd46320bc7fc815c16e8f4c13289b00ac4a34b31e8d0301e8d",
       "size": 48459
@@ -63,10 +59,6 @@
     "launch.js": {
       "sha256": "f46f3665fd5a0932a78161f4b05bf6d75561105583573233d2d05cf2492888a9",
       "size": 7663
-    },
-    "make-manifest.sh": {
-      "sha256": "4717a7abd7f65dad32543e982b9ab532bb82f68a79f1a18927d8d3077c47312a",
-      "size": 2128
     },
     "mem.js": {
       "sha256": "71f700963b0fd2da1fd877122561a343507eb71050451a376daaeaf4f71f1da0",

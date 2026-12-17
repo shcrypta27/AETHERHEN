@@ -1,4 +1,4 @@
-AETHERHEN v1.1 — COMPLETE WINDOWS HOST
+AETHERHEN v1.2 — COMPLETE PS4 HOST
 ======================================
 
 OVERVIEW

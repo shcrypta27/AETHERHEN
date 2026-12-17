@@ -4,7 +4,7 @@
 Checks the things that would silently produce a broken run:
   * every file the pages and tools expect is present
   * every local href/src in the HTML resolves
-  * afterglow/cache.appcache hashes still match the vendored files
+  * no HTML5 Application Cache or service-worker offline mode remains
   * the Afterglow 14.02 tables are present
   * src/strategy.js routes the expected user agents
   * every JavaScript file parses (Node is optional; skipped with --no-node)
@@ -55,6 +55,7 @@ REQUIRED = [
     "afterglow/ps4_offsets.js",
     "afterglow/patchset-1402.bin",
     "afterglow/goldhen.bin",
+    "src/ps4/payload.bin",
 ]
 
 HTML_FILES = [
@@ -152,20 +153,23 @@ def check_html_refs(failures: list[str]) -> None:
         ok(f"HTML references ({len(HTML_FILES)} pages)")
 
 
-def check_manifest(failures: list[str]) -> None:
-    result = subprocess.run(
-        [sys.executable, str(ROOT / "tools" / "manifest.py"), "--check"],
-        capture_output=True,
-        text=True,
-    )
-
-    if result.returncode != 0:
-        for line in (result.stdout + result.stderr).splitlines():
-            if line.strip():
-                print("     " + line.strip())
-        fail("afterglow/cache.appcache", failures)
+def check_no_appcache(failures: list[str]) -> None:
+    bad = []
+    for path in ROOT.rglob("*"):
+        if not path.is_file() or path.suffix.lower() not in {".html", ".js"}:
+            continue
+        try:
+            body = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        if re.search(r"manifest\s*=|applicationCache|cache\.appcache|combined\.appcache|serviceWorker", body, re.I):
+            bad.append(str(path.relative_to(ROOT)))
+    if bad:
+        for name in bad:
+            print("     obsolete offline-cache reference: " + name)
+        fail("no offline cache references", failures)
     else:
-        ok("afterglow/cache.appcache")
+        ok("no HTML5 AppCache / service-worker references")
 
 
 def check_fast_engine(failures: list[str]) -> None:
@@ -236,7 +240,11 @@ def check_lock(failures: list[str]) -> None:
         return
 
     bad = 0
+    # These three upstream UI files are intentionally locally patched to remove AppCache.
+    local_overrides = {"index.html", "jb.html", "launch.js"}
     for name, meta in data.get("files", {}).items():
+        if name in local_overrides:
+            continue
         target = ROOT / "afterglow" / name
         if not target.is_file():
             fail(f"lock lists missing file: {name}", failures)
@@ -248,7 +256,7 @@ def check_lock(failures: list[str]) -> None:
             bad += 1
 
     if bad == 0:
-        ok(f"Afterglow lock ({data.get('commit', '?')[:12]})")
+        ok(f"Afterglow lock ({data.get('commit', '?')[:12]}; 3 documented local UI overrides)")
 
 
 def node_available() -> bool:
@@ -307,6 +315,19 @@ for (const item of cases) {
                 {"name": "ps4-13.52", "want": "afterglow", "ua": "Mozilla/5.0 (PlayStation 4 13.52) AppleWebKit/537.73"},
                 {"name": "ps4-12.00", "want": "afterglow", "ua": "Mozilla/5.0 (PlayStation 4 12.00) AppleWebKit/537.73"},
                 {"name": "ps4-11.52", "want": "wobkot", "ua": "Mozilla/5.0 (PlayStation 4 11.52) AppleWebKit/537.73"},
+                {"name": "ps4-11.50", "want": "wobkot", "ua": "Mozilla/5.0 (PlayStation 4 11.50) AppleWebKit/537.73"},
+                {"name": "ps4-11.02", "want": "wobkot", "ua": "Mozilla/5.0 (PlayStation 4 11.02) AppleWebKit/537.73"},
+                {"name": "ps4-11.00", "want": "wobkot", "ua": "Mozilla/5.0 (PlayStation 4 11.00) AppleWebKit/537.73"},
+                {"name": "ps4-10.71", "want": "wobkot", "ua": "Mozilla/5.0 (PlayStation 4 10.71) AppleWebKit/537.73"},
+                {"name": "ps4-10.70", "want": "wobkot", "ua": "Mozilla/5.0 (PlayStation 4 10.70) AppleWebKit/537.73"},
+                {"name": "ps4-10.50", "want": "wobkot", "ua": "Mozilla/5.0 (PlayStation 4 10.50) AppleWebKit/537.73"},
+                {"name": "ps4-10.01", "want": "wobkot", "ua": "Mozilla/5.0 (PlayStation 4 10.01) AppleWebKit/537.73"},
+                {"name": "ps4-10.00", "want": "wobkot", "ua": "Mozilla/5.0 (PlayStation 4 10.00) AppleWebKit/537.73"},
+                {"name": "ps4-9.60", "want": "wobkot", "ua": "Mozilla/5.0 (PlayStation 4 9.60) AppleWebKit/537.73"},
+                {"name": "ps4-9.51", "want": "wobkot", "ua": "Mozilla/5.0 (PlayStation 4 9.51) AppleWebKit/537.73"},
+                {"name": "ps4-9.50", "want": "wobkot", "ua": "Mozilla/5.0 (PlayStation 4 9.50) AppleWebKit/537.73"},
+                {"name": "ps4-9.04", "want": "wobkot", "ua": "Mozilla/5.0 (PlayStation 4 9.04) AppleWebKit/537.73"},
+                {"name": "ps4-9.03", "want": "wobkot", "ua": "Mozilla/5.0 (PlayStation 4 9.03) AppleWebKit/537.73"},
                 {"name": "ps4-9.00", "want": "wobkot", "ua": "Mozilla/5.0 (PlayStation 4 9.00) AppleWebKit/537.73"},
                 {"name": "ps4-8.55", "want": "unsupported", "ua": "Mozilla/5.0 (PlayStation 4 8.55) AppleWebKit/537.73"},
                 {"name": "ps5-8.00", "want": "wobkot", "ua": "Mozilla/5.0 (PlayStation 5 8.00) AppleWebKit/537.73"},
@@ -328,7 +349,7 @@ for (const item of cases) {
             fail(f"routing {item['name']}: got {item['got']}, want {item['want']}", failures)
 
     if not any(item.startswith("routing ") for item in failures):
-        ok("firmware routing (9 user agents)")
+        ok("firmware routing (22 user agents)")
 
 
 def main() -> int:
@@ -340,7 +361,7 @@ def main() -> int:
 
     check_required(failures)
     check_html_refs(failures)
-    check_manifest(failures)
+    check_no_appcache(failures)
     check_fast_engine(failures)
     check_cache_bust(failures)
     check_lock(failures)
