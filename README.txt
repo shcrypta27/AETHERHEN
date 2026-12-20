@@ -1,4 +1,4 @@
-AETHERHEN v1.2 — PS4 12.00–14.02 LOCAL HOST
+AETHERHEN v1.3 — PS4 12.00–14.02 LOCAL HOST
 ==========================================
 
 This package combines the AETHERHEN retro launch screen with the Wobkot +
@@ -8,7 +8,7 @@ SUPPORTED PS4 FIRMWARES
 -----------------------
 12.00, 12.02, 12.50, 12.52, 13.00, 13.02, 13.04, 13.50, 13.52, 14.00, 14.02.
 
-The AETHERHEN selector routes 12.00–13.52 to the Afterglow page. It routes
+The AETHERHEN selector routes 12.00–13.52 to the AETHERHEN-branded exploit launcher (the underlying upstream exploit engine remains bundled). It routes
 14.00 and 14.02 to the Wobkot + Afterglow combined chain. The exploit code
 checks the actual console firmware and refuses a firmware without matching
 tables; choosing a label does not bypass that check.

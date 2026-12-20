@@ -1,4 +1,4 @@
-AETHERHEN v1.2 — COMPLETE PS4 HOST
+AETHERHEN v1.3 — COMPLETE PS4 HOST
 ======================================
 
 OVERVIEW
@@ -86,3 +86,20 @@ The original upstream files and license notices are retained. See:
 
 Do not remove the license or attribution files when redistributing this folder.
 The AETHERHEN landing page and Windows documentation are project additions.
+
+
+OLDER FIRMWARE ROUTING ADDITION
+- 9.00, 9.03, 9.04, 9.50, 9.51 and 9.60 route to the supplied PS4 AIO 900
+  PSFree/Lapse host.
+- 10.00, 10.01, 10.50, 10.70, 10.71, 11.00 and 11.02 route to the supplied
+  PS4 AIO CSSFontFace host.
+- 11.50 and 11.52 route to the supplied PS4 AIO Slopkit host.
+- The complete upstream PS4 AIO source tree is retained under
+  third_party/ps4aio/ps4aio-main, including its scripts, payloads, assets,
+  modules and license files. Do not remove individual dependencies.
+- The 14.02 AETHERHEN exploit files were not edited by this integration.
+- These are upstream host routes, not a claim that every firmware/payload
+  combination has been tested on hardware. Check each upstream host's
+  firmware table and requirements before use.
+- Older-firmware hosts use their upstream interface; this integration does
+  not yet embed their live exploit console into AETHERHEN's own visual shell.
