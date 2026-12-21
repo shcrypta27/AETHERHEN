@@ -1,0 +1,11 @@
+AETHERHEN v1.4 - FW 14.04 integration
+
+The FW 14.04 runtime is bundled in ./fw1404/ from the supplied 1404hen-fix source.
+The firmware hub routes only the explicit 14.04 choice to ./fw1404/index.html.
+The existing 14.02 route remains afterglow/combined.html?run=1 and its exploit files are unchanged.
+
+The 14.04 page includes its own host.js in-page host and original exploit stages / binary patches.
+The supplied Python server and development tools are not required by this static-host variant.
+
+Validation performed: archive integrity, required runtime files, route isolation, source asset presence.
+Not performed: execution on a physical PS4 14.04 console. Use only on the exact supported firmware and follow the upstream project's warnings.
