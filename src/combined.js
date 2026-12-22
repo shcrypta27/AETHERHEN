@@ -550,7 +550,7 @@
         setText('timing', '');
         setIcon('warn');
         setHeadline('Wrong device', 'warn');
-        setStatus('open this page in the ps4 browser (firmware 14.00 - 14.02).', 'warn');
+        setStatus('Could not detect a supported PlayStation browser. Open this route in the PS4 browser.', 'warn');
         setHint('');
         setError('');
         showBanner('memnotice', false);

@@ -55,7 +55,6 @@ REQUIRED = [
     "afterglow/ps4_offsets.js",
     "afterglow/patchset-1402.bin",
     "afterglow/goldhen.bin",
-    "src/ps4/payload.bin",
 ]
 
 HTML_FILES = [
@@ -127,6 +126,11 @@ def check_required(failures: list[str]) -> None:
             fail(f"missing file: {name}", failures)
     else:
         ok(f"required files ({len(REQUIRED)})")
+    optional_payload = ROOT / "src/ps4/payload.bin"
+    if optional_payload.is_file():
+        ok("optional legacy PS4 payload present")
+    else:
+        print("info optional user-supplied payload absent: src/ps4/payload.bin (legacy Wobkot route 9.00-11.52 will stop with an explanatory message)")
 
 
 def check_html_refs(failures: list[str]) -> None:
@@ -153,23 +157,107 @@ def check_html_refs(failures: list[str]) -> None:
         ok(f"HTML references ({len(HTML_FILES)} pages)")
 
 
-def check_no_appcache(failures: list[str]) -> None:
-    bad = []
-    for path in ROOT.rglob("*"):
-        if not path.is_file() or path.suffix.lower() not in {".html", ".js"}:
+def check_appcache(failures: list[str]) -> None:
+    manifest = ROOT / "aetherhen.appcache"
+    index = (ROOT / "index.html").read_text(encoding="utf-8")
+    match = re.search(r'<html\b[^>]*\bmanifest=["\']([^"\']+)["\']', index, re.I)
+    if not match or match.group(1) != "aetherhen.appcache":
+        fail('index.html does not link to aetherhen.appcache', failures)
+        return
+    if not manifest.is_file():
+        fail("aetherhen.appcache is missing", failures)
+        return
+
+    lines = manifest.read_text(encoding="utf-8").splitlines()
+    if not lines or lines[0].strip() != "CACHE MANIFEST":
+        fail("aetherhen.appcache has an invalid header", failures)
+        return
+
+    entries: set[str] = set()
+    section = "CACHE"
+    for line in lines[1:]:
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
             continue
-        try:
-            body = path.read_text(encoding="utf-8")
-        except UnicodeDecodeError:
+        if stripped.endswith(":"):
+            section = stripped[:-1].upper()
             continue
-        if re.search(r"manifest\s*=|applicationCache|cache\.appcache|combined\.appcache|serviceWorker", body, re.I):
-            bad.append(str(path.relative_to(ROOT)))
-    if bad:
-        for name in bad:
-            print("     obsolete offline-cache reference: " + name)
-        fail("no offline cache references", failures)
-    else:
-        ok("no HTML5 AppCache / service-worker references")
+        if section == "CACHE":
+            entries.add(stripped.split()[0])
+
+    normalized = {item.split("?", 1)[0].split("#", 1)[0] for item in entries}
+    bad = 0
+    for url in entries:
+        if url.startswith(("/", "http:", "https:")):
+            fail(f"root cache entry must be a relative same-origin path: {url}", failures)
+            bad += 1
+            continue
+        if url.startswith(("third_party/", "screenshots/")):
+            fail(f"excluded directory was added to root cache: {url}", failures)
+            bad += 1
+            continue
+        target = (ROOT / url.split("?", 1)[0].split("#", 1)[0]).resolve()
+        if not target.is_file():
+            fail(f"aetherhen.appcache references missing file: {url}", failures)
+            bad += 1
+
+    expected = {"index.html", "legacy.html"}
+    extensions = {".html", ".js", ".css", ".bin", ".png", ".webp"}
+    for folder in ("src", "afterglow", "fw1404"):
+        base = ROOT / folder
+        if base.is_dir():
+            for path in base.rglob("*"):
+                if path.is_file() and path.suffix.lower() in extensions:
+                    expected.add(path.relative_to(ROOT).as_posix())
+
+    missing = sorted(expected - normalized)
+    for name in missing:
+        fail(f"aetherhen.appcache does not list route asset: {name}", failures)
+
+    expected_manifests = {
+        "legacy.html": "aetherhen.appcache",
+        "afterglow/index.html": "cache.appcache",
+        "afterglow/jb.html": "cache.appcache",
+        "afterglow/combined.html": "combined.appcache",
+        "fw1404/index.html": "cache.appcache",
+        "fw1404/lite.html": "cache.appcache",
+        "fw1404/h.html": "cache.appcache",
+    }
+    for page_name, expected_manifest in expected_manifests.items():
+        page = ROOT / page_name
+        if not page.is_file():
+            fail(f"cache entry page is missing: {page_name}", failures)
+            bad += 1
+            continue
+        page_text = page.read_text(encoding="utf-8")
+        page_parser = Refs()
+        page_parser.feed(page_text)
+        if expected_manifest not in page_parser.values:
+            fail(f"{page_name} does not link to {expected_manifest}", failures)
+            bad += 1
+
+    fw_manifest = ROOT / "fw1404" / "cache.appcache"
+    if fw_manifest.is_file():
+        fw_section = "CACHE"
+        for line in fw_manifest.read_text(encoding="utf-8").splitlines()[1:]:
+            item = line.strip()
+            if not item or item.startswith("#"):
+                continue
+            if item.endswith(":"):
+                fw_section = item[:-1].upper()
+                continue
+            if fw_section == "CACHE":
+                if len(item.split()) != 1:
+                    fail(f"fw1404/cache.appcache has invalid inline comment/metadata: {item}", failures)
+                    bad += 1
+                    continue
+                target_name = item.split("?", 1)[0].split("#", 1)[0]
+                if not (ROOT / "fw1404" / target_name).is_file():
+                    fail(f"fw1404/cache.appcache references missing file: {item}", failures)
+                    bad += 1
+
+    if bad == 0 and not missing:
+        ok(f"root Application Cache ({len(entries)} URL entries; third_party/screenshots excluded)")
 
 
 def check_fast_engine(failures: list[str]) -> None:
@@ -240,8 +328,8 @@ def check_lock(failures: list[str]) -> None:
         return
 
     bad = 0
-    # These three upstream UI files are intentionally locally patched to remove AppCache.
-    local_overrides = {"index.html", "jb.html", "launch.js"}
+    # These upstream files carry intentional local documentation/UI changes.
+    local_overrides = {"index.html", "jb.html", "launch.js", "README.md", "TECHNICAL.md"}
     for name, meta in data.get("files", {}).items():
         if name in local_overrides:
             continue
@@ -256,7 +344,7 @@ def check_lock(failures: list[str]) -> None:
             bad += 1
 
     if bad == 0:
-        ok(f"Afterglow lock ({data.get('commit', '?')[:12]}; 3 documented local UI overrides)")
+        ok(f"Afterglow lock ({data.get('commit', '?')[:12]}; 5 documented local overrides)")
 
 
 def node_available() -> bool:
@@ -361,7 +449,7 @@ def main() -> int:
 
     check_required(failures)
     check_html_refs(failures)
-    check_no_appcache(failures)
+    check_appcache(failures)
     check_fast_engine(failures)
     check_cache_bust(failures)
     check_lock(failures)

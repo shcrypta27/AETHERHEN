@@ -64,14 +64,17 @@ matches the firmware it was given.
   last page it had open; without this, a page left on the armed chain would run
   it again with nobody in front of the screen. The guard sits in `jb.js`, not
   in the server, so it holds however the files are served.
-* **Caching the console can be trusted with.** That browser holds on to
-  modules, so a corrected file has to be able to arrive. The pages declare an
-  HTML5 Application Cache (`cache.appcache`), in which every entry carries a
-  hash of its contents — any edit changes the manifest, so the console
-  refetches instead of serving a stale module. `make-manifest.sh` rebuilds it
-  and has to be run after changing any shipped file. `serve.sh` additionally
-  sends `no-cache, must-revalidate`, which keeps the file but makes every use
-  of it conditional; any other server used instead has to do the same.
+* **Caching.** The AETHERHEN v1.4.2 repackaging includes classic HTML5
+  Application Cache manifests (`aetherhen.appcache` at the root and manifests
+  in selected subdirectories). The project-level generator is
+  `tools/manifest.py`; from the project root run
+  `py tools/manifest.py --write` and then `py tools/manifest.py --check`.
+  The upstream `make-manifest.sh` belongs to the vendored upstream layout and
+  is not the project-level generator for the AETHERHEN root manifest.
+  Application Cache is deprecated; manifest consistency does not prove that
+  a particular PS4 browser or hosting service will cache every resource.
+  Verify the manifest MIME type, cache quota and offline behavior on the
+  actual target browser.
 
 ## The ps4-hen offset
 
@@ -122,7 +125,11 @@ Every address afterglow hardcodes lives in a per-firmware table, chosen by
 `setFirmware()` before anything is touched; a firmware with no table is
 refused rather than run with someone else's offsets.
 
-Every firmware in the table has been confirmed on hardware.
+The vendored project README records reported hardware runs for the firmware
+entries. Those reports are not independent verification of every repackaged
+AETHERHEN build or every PS4 model. In particular, review the 14.02 offset
+notes in `README.md` and `ps4_offsets.js`; a table entry alone is not a
+compatibility guarantee.
 
 ## Scope
 

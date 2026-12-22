@@ -1,66 +1,59 @@
-AETHERHEN v1.3 — PS4 12.00–14.02 LOCAL HOST
-==========================================
+AETHERHEN v1.4.2 — PS4 BROWSER HOST
+================================
 
-This package combines the AETHERHEN retro launch screen with the Wobkot +
-Afterglow PS4 browser exploit host source tree.
+OVERVIEW
+--------
+AETHERHEN v1.4.2 bundles browser-host routes for PS4 firmware 9.00–14.02.
+The Afterglow files list firmware 12.00–14.02. Older Wobkot/Lapse routes
+cover 9.00–11.52 but require a real, compatible payload at
+src/ps4/payload.bin.
 
-SUPPORTED PS4 FIRMWARES
------------------------
-12.00, 12.02, 12.50, 12.52, 13.00, 13.02, 13.04, 13.50, 13.52, 14.00, 14.02.
+FIRMWARE ROUTES
+---------------
+- 9.00–11.52: legacy Wobkot/Lapse route; requires src/ps4/payload.bin.
+- 12.00–13.52: Afterglow route.
+- 14.00–14.02: combined Wobkot + Afterglow route is included, along with
+  the Afterglow route. Treat the combined route as experimental until it
+  has been tested on your own console and firmware.
 
-The AETHERHEN selector routes 12.00–13.52 to the AETHERHEN-branded exploit launcher (the underlying upstream exploit engine remains bundled). It routes
-14.00 and 14.02 to the Wobkot + Afterglow combined chain. The exploit code
-checks the actual console firmware and refuses a firmware without matching
-tables; choosing a label does not bypass that check.
+IMPORTANT FILE STATUS
+---------------------
+This ZIP does NOT contain src/ps4/payload.bin. The legacy route is therefore
+not complete out of the box. Do not create an empty or dummy file: a valid
+payload must be supplied separately and must match the intended use.
 
-WHAT IS INCLUDED
+OFFLINE CACHE
+-------------
+Classic Application Cache manifests are included for compatible legacy PS4
+browsers. Application Cache is deprecated; offline operation is not guaranteed.
+The PS4 must first load the site and resources successfully. Cache quota,
+manifest MIME type, GitHub Pages behavior and actual PS4 browser support can
+affect the result.
+
+From the project root on Windows, run:
+    py tools/manifest.py --write
+    py tools/manifest.py --check
+    py tools/check.py
+
+A successful manifest check confirms manifest consistency only. The project
+checker may still report the missing src/ps4/payload.bin file. JavaScript
+syntax/routing checks may be skipped if Node.js is not installed.
+
+HARDWARE TESTING
 ----------------
-- AETHERHEN retro launch screen and embedded background artwork.
-- Wobkot browser primitive and Afterglow browser/kernel chain files.
-- Eleven firmware-specific Afterglow patch sets (12.00–14.02).
-- GoldHEN and ps4-hen payload files supplied with the upstream project.
-- Offline application-cache manifests and local HTTP host.
-- Upstream source documentation and license notices.
+A file or manifest check does NOT prove that an exploit or payload works on a
+physical PS4. The firmware list describes routes present in the package, not a
+100% compatibility guarantee. Results can vary by console model, system state,
+browser memory and firmware. Save your work before testing and use only files
+whose origin and compatibility you trust.
 
-STARTING THE LOCAL HOST (WINDOWS)
----------------------------------
-1. Extract this entire ZIP to a folder on your PC.
-2. Keep the PC and PS4 connected to the same local network.
-3. Double-click start.cmd (or run: py host.py).
-4. Allow Python through Windows Firewall on your private network if asked.
-5. On the PS4 browser, open the HTTP address printed by host.py.
-6. Select the exact firmware shown by your PS4. For 12.xx/13.xx, choose
-   GoldHEN or ps4-hen on the Afterglow page. The 14.00/14.02 combined route
-   starts its configured GoldHEN path.
+STARTING THE WINDOWS HOST
+-------------------------
+1. Extract the complete folder.
+2. Install Python 3 if needed.
+3. Run start.cmd, or follow the instructions in README_AETHERHEN.txt.
+4. Keep the host window open.
+5. Open the LAN URL printed by the host in the PS4 browser.
 
-OFFLINE USE
------------
-The host is served from your PC over your local network. Internet access is
-not required once the complete folder is on the PC. The PS4 must still be able
-to reach the PC over the local network. The browser's application cache stores
-the chain resources after the first successful load.
-
-IMPORTANT
----------
-- Select only the firmware actually installed on the PS4.
-- Exploit attempts can crash or freeze the console. Save your work and close
-  games/apps first. Follow the upstream recovery guidance before retrying.
-- Static file checks do not prove a successful exploit on physical hardware.
-  This package has not been tested on every PS4 or every listed firmware by
-  the AETHERHEN packager.
-- The upstream Afterglow README reports hardware confirmations for its eleven
-  listed firmware versions; community reports still describe occasional
-  failures/retries, so no success rate is guaranteed.
-- GoldHEN is the default payload in the combined route; the Afterglow page
-  lets you choose GoldHEN or ps4-hen.
-
-UPSTREAM SOURCE AND LICENSES
-----------------------------
-Source: https://github.com/odiecay/pwn
-Wobkot: MIT (LICENSE.txt)
-Afterglow: AGPL-3.0 (LICENSE-AGPL-3.0.txt and afterglow/LICENSE)
-Third-party payloads and components retain their respective terms; see
-THIRD_PARTY.md, PAYLOADS.md, and afterglow/TECHNICAL.md.
-
-Keep all license and source notices intact. The AETHERHEN UI is the custom
-launch screen layered over the upstream engine.
+See README.md, README_AETHERHEN.txt, PAYLOADS.md and the relevant
+subdirectory README files for details.

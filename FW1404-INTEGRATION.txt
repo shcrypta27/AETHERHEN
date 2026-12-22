@@ -1,4 +1,4 @@
-AETHERHEN v1.4 - FW 14.04 integration
+AETHERHEN v1.4.2 - FW 14.04 integration
 
 The FW 14.04 runtime is bundled in ./fw1404/ from the supplied 1404hen-fix source.
 The firmware hub routes only the explicit 14.04 choice to ./fw1404/index.html.

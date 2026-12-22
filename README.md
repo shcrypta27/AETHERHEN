@@ -3,7 +3,7 @@
 Live copy: **https://odiecay.github.io/pwn/**  
 Source: **https://github.com/odiecay/pwn**
 
-AETHERHEN v1.2 is a GitHub Pages-compatible browser toolkit for PS4 firmware **9.00 - 14.02**. Afterglow is bundled for 12.00–14.02; the legacy Wobkot/Lapse launcher covers 9.00–11.52 and requires a separately supplied compatible payload.
+AETHERHEN v1.4.2 is a PS4 browser-host package with firmware routes spanning **9.00–14.02**. The bundled Afterglow files list 12.00–14.02; older Wobkot/Lapse routes (9.00–11.52) depend on a separately supplied, firmware-compatible `src/ps4/payload.bin`. A listed route is not a guarantee of success on every console.
 
 The 14.02 path is the point of this build: it combines **Wobkot's WebKit
 primitive** with **Afterglow's kernel exploit**. The chain validates every
@@ -12,8 +12,8 @@ for the kernel stage and payload loader. If validation fails, nothing in the
 kernel has been touched and the page offers the Afterglow chain.
 
 ```text
-PS4 14.00 - 14.02   Wobkot primitive + Afterglow kernel   (chain, primary)
-                    Afterglow full chain                   (proven fallback)
+PS4 14.00 - 14.02   Combined Wobkot + Afterglow route (experimental)
+                    Afterglow route                         (separate route)
 PS4 12.00 - 13.52   Afterglow full chain
 PS4 9.00 - 11.52    Wobkot legacy (Lapse kernel)
 PS5                 Wobkot PS5 chain (upstream support)
@@ -58,7 +58,7 @@ from the hub on a console the chain starts on its own.
   first, so the kernel context's page tables are warm.
 - The spray buffers default to 3 MiB with a self-tuning ladder (down to 1 MiB
   after memory-error reloads) and a one-shot 4 MiB rescue if the groom misses.
-- Network-only delivery: GitHub Pages serves the current files directly; no HTML5 AppCache or service worker is used.
+- Classic Application Cache manifests are included for legacy PS4 browser offline caching. Browser support, cache quota and GitHub Pages MIME handling must be verified on the target console.
 - PS5 support files track upstream Wobkot (`src/ps5/impl.js` and `relapse.js`); PS5 is not exposed as a supported AETHERHEN menu option.
 - Added the safe self-test (`primitive-test.html`), diagnostics (`diag.html`),
   a no-cache HTTP server (`host.py`) and the maintenance checks under `tools/`.
@@ -139,9 +139,7 @@ retrying, or use **Afterglow**. If the log says the handles are
 
 ## Hosting on GitHub Pages
 
-The page is static and network-only. `host.py` is a convenience server: it adds the server-side
-302, no-cache headers and `/event` logging. GitHub Pages can host the same
-files; the client-side hub still routes by user agent.
+The site is static. This package includes classic Application Cache manifests for compatible legacy PS4 browsers; they do not guarantee that every resource will be available offline. `host.py` is a convenience server that adds server-side 302 responses, no-cache headers and `/event` logging. GitHub Pages can host the files, but the manifest MIME type and cache behavior should be checked after deployment.
 
 1. Create a public repository and push this folder to `main`.
 2. `.nojekyll` at the root keeps GitHub Pages from processing the files.
@@ -224,7 +222,7 @@ py tools/check.py
 ```
 
 `--apply` refuses to overwrite local changes unless `--force` is given.
-The upstream Application Cache manifests have been removed from this build. The site uses normal online requests only.
+The v1.4.2 offline-cache patch restores classic Application Cache manifests. Rebuild and verify them with `py tools/manifest.py --write` and `py tools/manifest.py --check`. Application Cache is deprecated and behavior depends on the PS4 browser and host server.
 `tools/update_afterglow.py --apply` also regenerates `src/afterglow_fast.js`;
 if you change the generator, run `py tools/build_fast_engine.py --write`.
 
@@ -249,16 +247,19 @@ See `PAYLOADS.md` for the full per-firmware matrix.
   Recommended for 12.00-14.02.
 - `afterglow/hen.bin` - ps4-hen, bundled by Afterglow. The copy is patched for
   the 14.00 `sceSblPfsSetKeys` address; see `afterglow/TECHNICAL.md`.
-- `src/ps4/payload.bin` - the raw payload used by the legacy Wobkot chain
-  (PS4 9.00-11.52). It is not bundled because the right payload depends on the
-  firmware. Drop your own `payload.bin` there before using `legacy.html`.
+- `src/ps4/payload.bin` - expected by the legacy Wobkot chain (PS4 9.00–11.52).
+  **This file is not present in this ZIP.** The legacy route is therefore
+  incomplete until a legitimate, compatible payload is supplied. Do not use an
+  empty placeholder; the file must be a real payload intended for the target
+  firmware.
 
 To replace a payload, keep the same filename and path, then reload the page.
 The server sends `no-cache, must-revalidate` for `.bin` files, so the browser
 revalidates instead of running a stale payload.
 
-If you replace a file inside `afterglow/`, also rebuild the application-cache
-manifest (the console's HTML5 cache only refetches when the manifest changes):
+If you change files covered by an Application Cache manifest, rebuild and
+check the manifests. The legacy PS4 browser's actual cache behavior must still
+be tested on-console:
 
 ```powershell
 py tools/manifest.py --write

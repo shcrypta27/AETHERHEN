@@ -1,11 +1,12 @@
-AETHERHEN v1.3 — COMPLETE PS4 HOST
+AETHERHEN v1.4.2 — COMPLETE PS4 HOST
 ======================================
 
 OVERVIEW
 --------
 AETHERHEN is a local web host for the odiecay/pwn project, combining Wobkot
-and Afterglow. The retro landing page now offers all eleven firmware versions
-listed by the vendored Afterglow engine, from 12.00 through 14.02.
+and Afterglow. The landing page includes routes from 9.00 through 14.02. The vendored
+Afterglow engine lists eleven firmware versions from 12.00 through 14.02.
+A listed route is not a guarantee of success on every console.
 
 SUPPORTED CONFIGURATION
 -----------------------
@@ -19,8 +20,9 @@ SUPPORTED CONFIGURATION
 FIRMWARE ROUTING
 ----------------
 - PS4 12.00–13.52: Afterglow browser + kernel chain.
-- PS4 14.00–14.02: Wobkot browser primitive + Afterglow kernel chain,
-  with the Afterglow page as the fallback.
+- PS4 14.00–14.02: combined Wobkot + Afterglow route is included; treat it
+  as experimental until verified on the target console. The separate
+  Afterglow route is also present.
 
 The firmware selector is a launcher, not a separate exploit. The selected
 page detects the actual PS4 firmware and uses its matching offsets and patch
@@ -37,6 +39,16 @@ START THE WINDOWS HOST
 7. Select the exact firmware installed on the console. On 12.xx/13.xx,
    choose GoldHEN or ps4-hen on the Afterglow page.
 
+OFFLINE CACHE
+-------------
+This v1.4.2 package includes classic Application Cache manifests for compatible
+legacy PS4 browsers. Application Cache is deprecated and offline behavior is
+not guaranteed. After changing files, run:
+    py tools/manifest.py --write
+    py tools/manifest.py --check
+Then test offline loading on the actual PS4 browser. A passing manifest check
+only confirms that the manifest matches the files on disk.
+
 STOPPING THE HOST
 -----------------
 Press Ctrl+C in the command window. If prompted, close the window afterward.
@@ -50,7 +62,8 @@ From this folder, run:
 
 The first command checks required files, local HTML references, cache manifests,
 the vendored Afterglow lock, firmware routing, and JavaScript syntax when Node.js
-is available. The second command checks that the local HTTP server can serve
+is available. In this supplied ZIP it is expected to report that
+src/ps4/payload.bin is missing; that file is not bundled. The second command checks that the local HTTP server can serve
 the key pages and binary resources.
 
 If the Windows Python launcher "py" is unavailable, try:
@@ -65,9 +78,12 @@ IMPORTANT LIMITATIONS
 - Exploit attempts can freeze or restart a console. Save data and close games
   before any attempt. Follow the upstream project guidance for recovery and
   retry behavior.
-- Upstream Afterglow documentation reports hardware confirmations for all
-  eleven listed firmwares, but success is not guaranteed on every console or
-  every attempt. Reddit/community reports include occasional retries/failures.
+- Afterglow's bundled README records reported hardware runs for the listed
+  firmware versions. Those reports are not independent verification of this
+  AETHERHEN ZIP, and success is not guaranteed on every console or attempt.
+- The 14.02 offset table includes values described in the source comments as
+  carried over from 14.00; this package does not establish that every 14.02
+  address has been independently measured on every hardware revision.
 - Do not select a firmware different from the one actually installed.
 
 UPSTREAM SOURCE AND LICENSES

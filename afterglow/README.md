@@ -65,11 +65,20 @@ Expect to repeat one now and then. Ten hand-run rounds on 14.00 landed nine
 times; a failure in the WebKit stage costs nothing, so going again is cheap.
 13.52 has fewer runs behind it and no number worth quoting yet.
 
-**All eleven firmwares are confirmed on hardware.** 13.04 ran here on
-05.11.2026 — first attempt, `uid 0`, payload started. 13.00, 13.02 and 13.50
-were confirmed by testers on 06.11.2026, and 12.00, 12.02, 12.50 and 12.52
-on 07.11.2026. 14.02 ran here on 08.11.2026 — `uid 0`, and GoldHEN came up
-with its own services answering.
+## Reported hardware runs (project notes)
+
+The original project notes record hardware runs for the eleven firmware
+versions listed above: 13.04 on 05.11.2026; 13.00, 13.02 and 13.50 on
+06.11.2026; 12.00, 12.02, 12.50 and 12.52 on 07.11.2026; and 14.02 on
+08.11.2026. These are project-reported results, not an independent test of
+every repackaged AETHERHEN build, console model or hardware revision. They do
+not guarantee success on every attempt.
+
+**14.02 offset caveat:** the bundled `ps4_offsets.js` comments/documentation
+indicate that some 14.02 WebKit offsets were carried over from 14.00 rather
+than independently measured for 14.02. A firmware entry and patch-set file
+are not proof that every offset is correct on every 14.02 console. Treat
+compatibility as unverified on hardware unless tested on the target system.
 
 The page tells you which of these happened.
 
