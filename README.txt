@@ -1,9 +1,9 @@
-AETHERHEN v1.4.2 — PS4 BROWSER HOST
+AETHERHEN v1.5 — PS4 BROWSER HOST
 ================================
 
 OVERVIEW
 --------
-AETHERHEN v1.4.2 bundles browser-host routes for PS4 firmware 9.00–14.02.
+AETHERHEN v1.5 bundles browser-host routes for PS4 firmware 9.00–14.05.
 The Afterglow files list firmware 12.00–14.02. Older Wobkot/Lapse routes
 cover 9.00–11.52 but require a real, compatible payload at
 src/ps4/payload.bin.
@@ -15,6 +15,9 @@ FIRMWARE ROUTES
 - 14.00–14.02: combined Wobkot + Afterglow route is included, along with
   the Afterglow route. Treat the combined route as experimental until it
   has been tested on your own console and firmware.
+
+- 14.04: dedicated route at fw1404/index.html.
+- 14.05: dedicated route at fw1405/index.html; static integration only, no physical-console test.
 
 IMPORTANT FILE STATUS
 ---------------------

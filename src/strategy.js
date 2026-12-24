@@ -14,6 +14,8 @@
   const ENGINE_WOBKOT = 'wobkot';
   const ENGINE_AFTERGLOW = 'afterglow';
   const ENGINE_COMBINED = 'combined';
+  const ENGINE_FW1404 = 'fw1404';
+  const ENGINE_FW1405 = 'fw1405';
 
   const ENGINES = {
     [ENGINE_WOBKOT]: {
@@ -30,6 +32,16 @@
       id: ENGINE_COMBINED,
       label: 'Wobkot + Afterglow',
       detail: 'Wobkot browser primitive + Afterglow kernel exploit',
+    },
+    [ENGINE_FW1404]: {
+      id: ENGINE_FW1404,
+      label: 'FW 14.04',
+      detail: 'Dedicated firmware 14.04 route',
+    },
+    [ENGINE_FW1405]: {
+      id: ENGINE_FW1405,
+      label: 'AETHERHEN 14.05',
+      detail: 'Dedicated firmware 14.05 route',
     },
   };
 
@@ -51,6 +63,34 @@
   ];
 
   const ROUTES = [
+    {
+      id: 'ps4-14-05',
+      console: 4,
+      minMajor: 14,
+      minMinor: 0x05,
+      maxMajor: 14,
+      maxMinor: 0x05,
+      label: 'PS4 14.05',
+      primary: ENGINE_FW1405,
+      engines: [ENGINE_FW1405],
+      takeoffoxyPath: 'fw1405/index.html',
+      legacyPath: 'legacy.html',
+      note: 'Dedicated 14.05 route. Hardware compatibility has not been independently tested in this package.',
+    },
+    {
+      id: 'ps4-14-04',
+      console: 4,
+      minMajor: 14,
+      minMinor: 0x04,
+      maxMajor: 14,
+      maxMinor: 0x04,
+      label: 'PS4 14.04',
+      primary: ENGINE_FW1404,
+      engines: [ENGINE_FW1404],
+      fw1404Path: 'fw1404/index.html',
+      legacyPath: 'legacy.html',
+      note: 'Dedicated firmware 14.04 route.',
+    },
     {
       id: 'ps4-14',
       console: 4,
@@ -144,6 +184,10 @@
         return route.afterglowPath || null;
       case ENGINE_WOBKOT:
         return route.legacyPath || null;
+      case ENGINE_FW1404:
+        return route.fw1404Path || null;
+      case ENGINE_FW1405:
+        return route.takeoffoxyPath || null;
       default:
         return null;
     }
@@ -182,7 +226,7 @@
       reason =
         'PS4 firmware ' +
         versionKey(major, minor) +
-        ' is not supported. Supported PS4 ranges: 9.00-11.52, 12.00-13.52, 14.00-14.02.';
+        ' is not supported. Supported PS4 routes: 9.00-11.52, 12.00-13.52, 14.00-14.02, 14.04 and 14.05.';
     } else if (console === 5) {
       reason = 'This PS5 firmware is not in the table.';
     }

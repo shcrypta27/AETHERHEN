@@ -24,6 +24,21 @@ not the same; keep the notices with the files if you redistribute this folder.
   `afterglow/TECHNICAL.md`, `afterglow/LICENSE-raw13g`, and Afterglow's own
   README for provenance.
 
+
+## TakeOffOxy 14.05
+
+- Upstream project: https://github.com/takeoffurclothes/takeoffoxy-1405
+- Source package: `takeoffoxy-1405-main.zip`, supplied for this integration.
+- Files retained under `fw1405/`: `index.html`, `main.js`, `body.html`,
+  `log-ui.js`, `rpc_worker.js`, `style.css`, `f.ttf`, and `goldhen.bin`.
+- The supplied archive contains no LICENSE file. No license terms are inferred
+  or added here. The project owner stated that permission was obtained to
+  incorporate and redistribute the supplied source and payload; this record
+  documents that statement and does not create or replace a license.
+- The visible route branding was adapted to AETHERHEN. The exploit/runtime
+  implementation and binary payload were not rewritten.
+- No physical PS4 14.05 hardware test was performed during this integration.
+
 ## Payloads
 
 - `afterglow/goldhen.bin` - GoldHEN by SiSTRo and contributors. GoldHEN is a

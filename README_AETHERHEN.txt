@@ -1,10 +1,10 @@
-AETHERHEN v1.4.2 — COMPLETE PS4 HOST
+AETHERHEN v1.5 — COMPLETE PS4 HOST
 ======================================
 
 OVERVIEW
 --------
 AETHERHEN is a local web host for the odiecay/pwn project, combining Wobkot
-and Afterglow. The landing page includes routes from 9.00 through 14.02. The vendored
+and Afterglow. The landing page includes routes from 9.00 through 14.05. The vendored
 Afterglow engine lists eleven firmware versions from 12.00 through 14.02.
 A listed route is not a guarantee of success on every console.
 
@@ -12,7 +12,7 @@ SUPPORTED CONFIGURATION
 -----------------------
 - Target console: PlayStation 4
 - Firmware: 12.00, 12.02, 12.50, 12.52, 13.00, 13.02, 13.04, 13.50,
-  13.52, 14.00, 14.02
+  13.52, 14.00, 14.02, 14.04, 14.05
 - Host computer: Windows 10/11 with Python 3
 - Network: PC and PS4 must be on the same local network
 - Browser entry point: the LAN URL printed by start.cmd / host.py
@@ -23,6 +23,10 @@ FIRMWARE ROUTING
 - PS4 14.00–14.02: combined Wobkot + Afterglow route is included; treat it
   as experimental until verified on the target console. The separate
   Afterglow route is also present.
+
+- PS4 14.04: dedicated route at fw1404/index.html.
+- PS4 14.05: dedicated route at fw1405/index.html using the supplied source
+  package. Static integration checks passed; no physical-console test was run.
 
 The firmware selector is a launcher, not a separate exploit. The selected
 page detects the actual PS4 firmware and uses its matching offsets and patch
@@ -41,7 +45,7 @@ START THE WINDOWS HOST
 
 OFFLINE CACHE
 -------------
-This v1.4.2 package includes classic Application Cache manifests for compatible
+This v1.5 package includes classic Application Cache manifests for compatible
 legacy PS4 browsers. Application Cache is deprecated and offline behavior is
 not guaranteed. After changing files, run:
     py tools/manifest.py --write
@@ -101,7 +105,7 @@ The original upstream files and license notices are retained. See:
 - afterglow/TECHNICAL.md
 
 Do not remove the license or attribution files when redistributing this folder.
-The AETHERHEN landing page and Windows documentation are project additions.
+The AETHERHEN landing page and Windows documentation are project additions. See FW1405-INTEGRATION-STATUS.txt for the 14.05 integration and test limits.
 
 
 OLDER FIRMWARE ROUTING ADDITION

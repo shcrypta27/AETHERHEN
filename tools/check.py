@@ -55,6 +55,10 @@ REQUIRED = [
     "afterglow/ps4_offsets.js",
     "afterglow/patchset-1402.bin",
     "afterglow/goldhen.bin",
+    "fw1405/index.html",
+    "fw1405/rpc_worker.js",
+    "fw1405/f.ttf",
+    "fw1405/goldhen.bin",
 ]
 
 HTML_FILES = [
@@ -65,6 +69,7 @@ HTML_FILES = [
     "afterglow/index.html",
     "afterglow/jb.html",
     "afterglow/combined.html",
+    "fw1405/index.html",
 ]
 
 CLASSIC_JS = [
@@ -84,6 +89,9 @@ CLASSIC_JS = [
     "src/afterglow_host.js",
     "src/primitive_test.js",
     "src/diag.js",
+    "fw1405/main.js",
+    "fw1405/rpc_worker.js",
+    "fw1405/log-ui.js",
 ]
 
 MODULE_JS = [
@@ -202,8 +210,8 @@ def check_appcache(failures: list[str]) -> None:
             bad += 1
 
     expected = {"index.html", "legacy.html"}
-    extensions = {".html", ".js", ".css", ".bin", ".png", ".webp"}
-    for folder in ("src", "afterglow", "fw1404"):
+    extensions = {".html", ".js", ".css", ".bin", ".png", ".webp", ".ttf"}
+    for folder in ("src", "afterglow", "fw1404", "fw1405"):
         base = ROOT / folder
         if base.is_dir():
             for path in base.rglob("*"):
@@ -392,13 +400,16 @@ for (const item of cases) {
   const ps = ctx.parsePlayStationUA(item.ua);
   const route = ps ? ctx.routeFor(ps.console, ps.major, ps.minor) : null;
   const got = route ? (route.supported ? route.engine : 'unsupported') : 'none';
-  console.log(JSON.stringify({name: item.name, got, want: item.want}));
+  const path = route && route.supported ? route.path : null;
+  console.log(JSON.stringify({name: item.name, got, want: item.want, path, wantPath: item.wantPath || null}));
 }
 """ % (
         json.dumps(str(ROOT / "src" / "strategy.js")),
         json.dumps(
             [
-                {"name": "ps4-14.02", "want": "combined", "ua": "Mozilla/5.0 (PlayStation 4 14.02) AppleWebKit/537.73"},
+                {"name": "ps4-14.05", "want": "fw1405", "wantPath": "fw1405/index.html", "ua": "Mozilla/5.0 (PlayStation 4 14.05) AppleWebKit/537.73"},
+                {"name": "ps4-14.04", "want": "fw1404", "wantPath": "fw1404/index.html", "ua": "Mozilla/5.0 (PlayStation 4 14.04) AppleWebKit/537.73"},
+                {"name": "ps4-14.02", "want": "combined", "wantPath": "afterglow/combined.html", "ua": "Mozilla/5.0 (PlayStation 4 14.02) AppleWebKit/537.73"},
                 {"name": "ps4-14.00", "want": "combined", "ua": "Mozilla/5.0 (PlayStation 4 14.00) AppleWebKit/537.73"},
                 {"name": "ps4-13.52", "want": "afterglow", "ua": "Mozilla/5.0 (PlayStation 4 13.52) AppleWebKit/537.73"},
                 {"name": "ps4-12.00", "want": "afterglow", "ua": "Mozilla/5.0 (PlayStation 4 12.00) AppleWebKit/537.73"},
@@ -435,9 +446,11 @@ for (const item of cases) {
         item = json.loads(line)
         if item["got"] != item["want"]:
             fail(f"routing {item['name']}: got {item['got']}, want {item['want']}", failures)
+        if item["wantPath"] and item["path"] != item["wantPath"]:
+            fail(f"routing {item['name']}: path {item['path']}, want {item['wantPath']}", failures)
 
     if not any(item.startswith("routing ") for item in failures):
-        ok("firmware routing (22 user agents)")
+        ok("firmware routing (24 user agents)")
 
 
 def main() -> int:

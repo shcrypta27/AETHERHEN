@@ -1,0 +1,32 @@
+AETHERHEN v1.5 — FW 14.05 INTEGRATION STATUS
+
+The dedicated firmware 14.05 route is included at ./fw1405/index.html and is
+registered as a separate route in ./src/strategy.js. The root firmware selector
+links 14.05 directly to that page. Existing 14.00–14.02 Afterglow routes and the
+dedicated 14.04 route remain separate.
+
+The supplied TakeOffOxy 14.05 source package is retained under ./fw1405/.
+The entry page contains the browser runtime and uses the local ./f.ttf,
+./rpc_worker.js, and ./goldhen.bin resources. The companion source files
+main.js, body.html, log-ui.js, and style.css are also retained.
+
+The bundled payload is identified by the supplied source package as
+GoldHEN v2.4b19.2. Its presence and local path references were checked
+statically. The source archive did not include a LICENSE file. The project
+owner stated that permission was obtained to incorporate and redistribute the
+supplied source and payload; see THIRD_PARTY.md. No license terms are inferred.
+
+VALIDATION
+- Source archive and output archive integrity checks.
+- Required 14.05 route files and relative resource references.
+- Firmware strategy and root selector consistency.
+- JavaScript syntax checks where supported by the local tooling.
+- Local HTTP server checks for the route and binary assets.
+- Root Application Cache manifest includes the 14.05 route assets.
+
+NOT PERFORMED
+- No execution on a physical PS4 14.05 console.
+- No independent verification of exploit success or GoldHEN launch on hardware.
+- Static checks do not establish firmware, console-model, or browser compatibility.
+
+Do not interpret the route being present as a guarantee of successful execution.

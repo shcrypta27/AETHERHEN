@@ -64,7 +64,7 @@ matches the firmware it was given.
   last page it had open; without this, a page left on the armed chain would run
   it again with nobody in front of the screen. The guard sits in `jb.js`, not
   in the server, so it holds however the files are served.
-* **Caching.** The AETHERHEN v1.4.2 repackaging includes classic HTML5
+* **Caching.** The AETHERHEN v1.5 repackaging includes classic HTML5
   Application Cache manifests (`aetherhen.appcache` at the root and manifests
   in selected subdirectories). The project-level generator is
   `tools/manifest.py`; from the project root run

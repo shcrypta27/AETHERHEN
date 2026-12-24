@@ -1,14 +1,15 @@
-# Payloads — AETHERHEN v1.4.2
+# Payloads — AETHERHEN v1.5
 
 ## PS4 9.00–11.52 — Wobkot / Lapse
 
 The legacy route expects a raw payload at `src/ps4/payload.bin`.
 
-**That file is not included in this ZIP.** The documentation in older
-revisions described a GoldHEN payload at this path, but the actual archive
-does not contain it. Consequently, the legacy route is incomplete until a
-valid payload is supplied separately. Do not create an empty or dummy file.
-Confirm the payload's source, integrity and compatibility before use.
+The ZIP now includes `src/ps4/payload.bin`, copied byte-for-byte from
+`afterglow/goldhen.bin` (GoldHEN v2.4b18.14). Its SHA-256 is:
+`c5480587d99efc2e3cc132352d9b7cf052dd3068280f1686e7fbb37d57e9ba8b`.
+This resolves the missing-file dependency in the legacy loader. The binary's
+presence and hash establish packaging integrity, not successful execution or
+compatibility on every firmware and console model.
 
 ## PS4 12.00–14.02 — Afterglow
 
@@ -32,6 +33,22 @@ does not prove successful execution on every PS4 model or hardware revision.
 Payloads:
 - `afterglow/goldhen.bin` — GoldHEN v2.4b18.14
 - `afterglow/hen.bin` — ps4-hen
+
+## PS4 14.05 — dedicated route
+
+The archive includes the dedicated `fw1405/` route from the supplied TakeOffOxy
+14.05 source package. The entry page uses:
+- `fw1405/f.ttf` — font data loaded by the browser runtime.
+- `fw1405/rpc_worker.js` — worker used by the browser runtime.
+- `fw1405/goldhen.bin` — bundled GoldHEN v2.4b19.2 payload.
+- `fw1405/index.html` — self-contained browser entry page.
+- `fw1405/main.js`, `body.html`, `log-ui.js`, and `style.css` — source-package
+  companion files retained in the route directory.
+
+The source code and payload are present in the archive and statically linked
+through local relative paths. This confirms packaging, not successful execution
+on a physical PS4 14.05 console. No hardware test was performed as part of this
+integration.
 
 ## PS5
 

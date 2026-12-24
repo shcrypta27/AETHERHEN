@@ -63,6 +63,7 @@ class Handler(SimpleHTTPRequestHandler):
         ".json": "application/json",
         ".bin": "application/octet-stream",
         ".wasm": "application/wasm",
+        ".ttf": "application/octet-stream",
     }
 
     quiet = False
@@ -98,6 +99,12 @@ class Handler(SimpleHTTPRequestHandler):
         minor = int(match.group(3), 16)
         debug = query.get("debug", ["0"])[0] == "1"
         spray = query.get("spray", [""])[0]
+
+        if console == 4 and major == 14 and minor == 5:
+            return "/fw1405/index.html"
+
+        if console == 4 and major == 14 and minor == 4:
+            return "/fw1404/index.html"
 
         if console == 4 and major == 14 and minor in (0, 2):
             suffix = "&debug=1" if debug else ""
@@ -267,6 +274,10 @@ def self_test() -> int:
         ("/src/strategy.js", "javascript", "no-cache"),
         ("/src/afterglow_host.js", "javascript", "no-cache"),
         ("/src/combined.js", "javascript", "no-cache"),
+        ("/fw1405/index.html", "text/html", "no-cache"),
+        ("/fw1405/rpc_worker.js", "javascript", "no-cache"),
+        ("/fw1405/f.ttf", "octet-stream", "no-cache"),
+        ("/fw1405/goldhen.bin", "octet-stream", "no-cache"),
     ]
 
     failures = 0

@@ -1,9 +1,9 @@
-# PS4 WebKit exploit host - Wobkot + Afterglow
+# AETHERHEN v1.5 — PS4 WebKit host
 
 Live copy: **https://odiecay.github.io/pwn/**  
 Source: **https://github.com/odiecay/pwn**
 
-AETHERHEN v1.4.2 is a PS4 browser-host package with firmware routes spanning **9.00–14.02**. The bundled Afterglow files list 12.00–14.02; older Wobkot/Lapse routes (9.00–11.52) depend on a separately supplied, firmware-compatible `src/ps4/payload.bin`. A listed route is not a guarantee of success on every console.
+AETHERHEN v1.5 is a PS4 browser-host package with firmware routes spanning **9.00–14.05**. The bundled Afterglow files list 12.00–14.02; older Wobkot/Lapse routes (9.00–11.52) include `src/ps4/payload.bin`, a byte-for-byte copy of the bundled GoldHEN v2.4b18.14 payload. A listed route is not a guarantee of success on every console.
 
 The 14.02 path is the point of this build: it combines **Wobkot's WebKit
 primitive** with **Afterglow's kernel exploit**. The chain validates every
@@ -12,12 +12,24 @@ for the kernel stage and payload loader. If validation fails, nothing in the
 kernel has been touched and the page offers the Afterglow chain.
 
 ```text
-PS4 14.00 - 14.02   Combined Wobkot + Afterglow route (experimental)
+PS4 14.05             Dedicated TakeOffOxy route (not hardware-tested)\nPS4 14.04          Dedicated FW 14.04 route\nPS4 14.00 - 14.02   Combined Wobkot + Afterglow route (experimental)
                     Afterglow route                         (separate route)
 PS4 12.00 - 13.52   Afterglow full chain
 PS4 9.00 - 11.52    Wobkot legacy (Lapse kernel)
 PS5                 Wobkot PS5 chain (upstream support)
 ```
+
+## Firmware 14.05 integration
+
+The root selector routes PS4 14.05 to `fw1405/index.html`. This is a separate
+route and does not replace the Afterglow or FW 14.04 implementations. The
+supplied source package and its local runtime assets are retained under
+`fw1405/`; see `FW1405-INTEGRATION-STATUS.txt`, `PAYLOADS.md`, and
+`THIRD_PARTY.md` for file inventory, provenance, and validation limits.
+
+The 14.05 route passed static packaging and local-path checks. It has not been
+run on a physical PS4 14.05 console. Do not treat static validation as a
+hardware compatibility claim.
 
 ## Screenshots
 
@@ -222,7 +234,7 @@ py tools/check.py
 ```
 
 `--apply` refuses to overwrite local changes unless `--force` is given.
-The v1.4.2 offline-cache patch restores classic Application Cache manifests. Rebuild and verify them with `py tools/manifest.py --write` and `py tools/manifest.py --check`. Application Cache is deprecated and behavior depends on the PS4 browser and host server.
+The v1.5 offline-cache patch restores classic Application Cache manifests. Rebuild and verify them with `py tools/manifest.py --write` and `py tools/manifest.py --check`. Application Cache is deprecated and behavior depends on the PS4 browser and host server.
 `tools/update_afterglow.py --apply` also regenerates `src/afterglow_fast.js`;
 if you change the generator, run `py tools/build_fast_engine.py --write`.
 
