@@ -36,19 +36,17 @@ Payloads:
 
 ## PS4 14.05 — dedicated route
 
-The archive includes the dedicated `fw1405/` route from the supplied TakeOffOxy
-14.05 source package. The entry page uses:
-- `fw1405/f.ttf` — font data loaded by the browser runtime.
-- `fw1405/rpc_worker.js` — worker used by the browser runtime.
-- `fw1405/goldhen.bin` — bundled GoldHEN v2.4b19.2 payload.
-- `fw1405/index.html` — self-contained browser entry page.
-- `fw1405/main.js`, `body.html`, `log-ui.js`, and `style.css` — source-package
-  companion files retained in the route directory.
+The archive includes the dedicated `fw1405/` route using the supplied
+mansoor0x/exlpo source package:
+- `fw1405/index.html` — upstream browser entry page, linked to the AETHERHEN
+  root Application Cache manifest.
+- `fw1405/rpc_worker.js` — worker referenced by the entry page.
+- `fw1405/goldhen.bin` — bundled GoldHEN payload supplied with the source.
 
-The source code and payload are present in the archive and statically linked
-through local relative paths. This confirms packaging, not successful execution
-on a physical PS4 14.05 console. No hardware test was performed as part of this
-integration.
+The upstream entry page references the worker and payload by local relative
+paths. Static packaging and manifest checks confirm their presence; this does
+not prove successful execution or offline reload on a physical PS4 14.05
+console. No hardware test was performed as part of this integration.
 
 ## PS5
 

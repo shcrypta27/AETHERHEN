@@ -4,7 +4,7 @@
 Checks the things that would silently produce a broken run:
   * every file the pages and tools expect is present
   * every local href/src in the HTML resolves
-  * no HTML5 Application Cache or service-worker offline mode remains
+  * the root HTML5 Application Cache manifest covers all offline route assets
   * the Afterglow 14.02 tables are present
   * src/strategy.js routes the expected user agents
   * every JavaScript file parses (Node is optional; skipped with --no-node)
@@ -57,7 +57,6 @@ REQUIRED = [
     "afterglow/goldhen.bin",
     "fw1405/index.html",
     "fw1405/rpc_worker.js",
-    "fw1405/f.ttf",
     "fw1405/goldhen.bin",
 ]
 
@@ -70,7 +69,7 @@ HTML_FILES = [
     "afterglow/jb.html",
     "afterglow/combined.html",
     "fw1405/index.html",
-]
+] + [f"launch/{fw}/index.html" for fw in ("900","903","904","950","951","960","1000","1001","1050","1070","1071","1100","1102","1150","1152","1200","1202","1250","1252","1300","1302","1304","1350","1352","1400","1402","1404","1405")]
 
 CLASSIC_JS = [
     "src/logger.js",
@@ -89,9 +88,8 @@ CLASSIC_JS = [
     "src/afterglow_host.js",
     "src/primitive_test.js",
     "src/diag.js",
-    "fw1405/main.js",
     "fw1405/rpc_worker.js",
-    "fw1405/log-ui.js",
+    "launch/launch.js",
 ]
 
 MODULE_JS = [

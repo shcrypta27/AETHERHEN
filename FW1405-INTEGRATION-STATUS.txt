@@ -1,32 +1,28 @@
 AETHERHEN v1.5 — FW 14.05 INTEGRATION STATUS
 
-The dedicated firmware 14.05 route is included at ./fw1405/index.html and is
-registered as a separate route in ./src/strategy.js. The root firmware selector
-links 14.05 directly to that page. Existing 14.00–14.02 Afterglow routes and the
-dedicated 14.04 route remain separate.
+The dedicated firmware 14.05 route is included at ./fw1405/index.html and
+remains registered as a separate route. The route now uses the supplied
+mansoor0x/exlpo source files: index.html, rpc_worker.js, and goldhen.bin.
+The original page markup and runtime are retained, with an AETHERHEN
+Application Cache manifest reference added to the HTML element.
 
-The supplied TakeOffOxy 14.05 source package is retained under ./fw1405/.
-The entry page contains the browser runtime and uses the local ./f.ttf,
-./rpc_worker.js, and ./goldhen.bin resources. The companion source files
-main.js, body.html, log-ui.js, and style.css are also retained.
+The previous route-specific companion files are no longer used and have been
+removed from fw1405/. The supplied netlify-hud.js is not
+referenced by the upstream index.html and is not required by the route.
 
-The bundled payload is identified by the supplied source package as
-GoldHEN v2.4b19.2. Its presence and local path references were checked
-statically. The source archive did not include a LICENSE file. The project
-owner stated that permission was obtained to incorporate and redistribute the
-supplied source and payload; see THIRD_PARTY.md. No license terms are inferred.
+OFFLINE CACHE
+- The root Application Cache manifest includes the fw1405 route assets.
+- The local host now serves .appcache files as text/cache-manifest.
+- This is a static/configuration validation only; actual PS4 cache completion
+  and offline reload still require testing on the target console and host.
 
-VALIDATION
-- Source archive and output archive integrity checks.
-- Required 14.05 route files and relative resource references.
-- Firmware strategy and root selector consistency.
-- JavaScript syntax checks where supported by the local tooling.
-- Local HTTP server checks for the route and binary assets.
-- Root Application Cache manifest includes the 14.05 route assets.
-
-NOT PERFORMED
-- No execution on a physical PS4 14.05 console.
-- No independent verification of exploit success or GoldHEN launch on hardware.
-- Static checks do not establish firmware, console-model, or browser compatibility.
-
-Do not interpret the route being present as a guarantee of successful execution.
+VALIDATION LIMITS
+- Archive integrity, manifest consistency, local route files, and static
+  resource references can be checked locally.
+- No physical PS4 14.05 console test was performed.
+- The screenshot supplied with the report shows the browser's "page is not
+  responding" dialog. The two uploaded screenshots are byte-identical, so
+  they do not provide two separate error states or an AppCache failure screen.
+- The browser hang cannot be diagnosed conclusively from that screenshot
+  alone. A console log or a distinct error screenshot is required to isolate
+  the cause without changing the upstream runtime speculatively.

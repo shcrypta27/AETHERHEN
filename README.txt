@@ -21,14 +21,16 @@ FIRMWARE ROUTES
 
 IMPORTANT FILE STATUS
 ---------------------
-This ZIP does NOT contain src/ps4/payload.bin. The legacy route is therefore
-not complete out of the box. Do not create an empty or dummy file: a valid
-payload must be supplied separately and must match the intended use.
+The ZIP includes src/ps4/payload.bin for the legacy route. Its presence is a
+packaging check only; compatibility and successful execution still require
+verification on the intended PS4 firmware and hardware.
 
 OFFLINE CACHE
 -------------
-Classic Application Cache manifests are included for compatible legacy PS4
-browsers. Application Cache is deprecated; offline operation is not guaranteed.
+Classic Application Cache manifests include the root page and the firmware
+route assets, including 14.05. The local Windows host serves .appcache with
+the required text/cache-manifest MIME type. Application Cache is deprecated;
+offline operation is not guaranteed.
 The PS4 must first load the site and resources successfully. Cache quota,
 manifest MIME type, GitHub Pages behavior and actual PS4 browser support can
 affect the result.
@@ -38,9 +40,9 @@ From the project root on Windows, run:
     py tools/manifest.py --check
     py tools/check.py
 
-A successful manifest check confirms manifest consistency only. The project
-checker may still report the missing src/ps4/payload.bin file. JavaScript
-syntax/routing checks may be skipped if Node.js is not installed.
+A successful manifest check confirms manifest consistency only. The project checker validates local references, manifest entries, routing,
+and JavaScript syntax. JavaScript syntax/routing checks may be skipped if
+Node.js is not installed.
 
 HARDWARE TESTING
 ----------------

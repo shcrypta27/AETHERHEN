@@ -25,18 +25,20 @@ not the same; keep the notices with the files if you redistribute this folder.
   README for provenance.
 
 
-## TakeOffOxy 14.05
+## mansoor0x/exlpo 14.05
 
-- Upstream project: https://github.com/takeoffurclothes/takeoffoxy-1405
-- Source package: `takeoffoxy-1405-main.zip`, supplied for this integration.
-- Files retained under `fw1405/`: `index.html`, `main.js`, `body.html`,
-  `log-ui.js`, `rpc_worker.js`, `style.css`, `f.ttf`, and `goldhen.bin`.
-- The supplied archive contains no LICENSE file. No license terms are inferred
-  or added here. The project owner stated that permission was obtained to
-  incorporate and redistribute the supplied source and payload; this record
-  documents that statement and does not create or replace a license.
-- The visible route branding was adapted to AETHERHEN. The exploit/runtime
-  implementation and binary payload were not rewritten.
+- Upstream project: https://github.com/mansoor0x/exlpo
+- Source package: `exlpo-main.zip`, supplied by the project owner for this
+  integration.
+- Files used under `fw1405/`: `index.html`, `rpc_worker.js`, and `goldhen.bin`.
+  The supplied `netlify-hud.js` is not referenced by the upstream entry page
+  and is not included in the route.
+- The supplied source archive contains no LICENSE file. The project owner
+  stated that permission was obtained to incorporate and redistribute the
+  source and payload. This records that statement and does not create or
+  replace a license.
+- The upstream page/runtime is retained; only the AETHERHEN cache-manifest
+  reference and local LOG anchor were adapted for integration.
 - No physical PS4 14.05 hardware test was performed during this integration.
 
 ## Payloads

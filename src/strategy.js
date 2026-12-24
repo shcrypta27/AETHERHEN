@@ -73,7 +73,7 @@
       label: 'PS4 14.05',
       primary: ENGINE_FW1405,
       engines: [ENGINE_FW1405],
-      takeoffoxyPath: 'fw1405/index.html',
+      fw1405Path: 'fw1405/index.html',
       legacyPath: 'legacy.html',
       note: 'Dedicated 14.05 route. Hardware compatibility has not been independently tested in this package.',
     },
@@ -187,7 +187,7 @@
       case ENGINE_FW1404:
         return route.fw1404Path || null;
       case ENGINE_FW1405:
-        return route.takeoffoxyPath || null;
+        return route.fw1405Path || null;
       default:
         return null;
     }

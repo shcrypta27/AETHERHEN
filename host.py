@@ -64,6 +64,7 @@ class Handler(SimpleHTTPRequestHandler):
         ".bin": "application/octet-stream",
         ".wasm": "application/wasm",
         ".ttf": "application/octet-stream",
+        ".appcache": "text/cache-manifest",
     }
 
     quiet = False
@@ -275,8 +276,8 @@ def self_test() -> int:
         ("/src/afterglow_host.js", "javascript", "no-cache"),
         ("/src/combined.js", "javascript", "no-cache"),
         ("/fw1405/index.html", "text/html", "no-cache"),
+        ("/aetherhen.appcache", "text/cache-manifest", "no-cache"),
         ("/fw1405/rpc_worker.js", "javascript", "no-cache"),
-        ("/fw1405/f.ttf", "octet-stream", "no-cache"),
         ("/fw1405/goldhen.bin", "octet-stream", "no-cache"),
     ]
 

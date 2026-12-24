@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild or verify the AETHERHEN, Afterglow, and FW 14.04 cache manifests.
+"""Rebuild or verify the AETHERHEN, Afterglow, and firmware cache manifests.
 
 The console's HTML5 Application Cache only refetches when the manifest itself
 changes. Each manifest lists its files with a content hash so any edit changes
@@ -32,7 +32,7 @@ COMBINED_MANIFEST = AFTERGLOW / "combined.appcache"
 FW_MANIFEST = ROOT / "fw1404" / "cache.appcache"
 ROOT_MANIFEST = ROOT / "aetherhen.appcache"
 CACHE_EXTENSIONS = {".html", ".js", ".css", ".bin", ".png", ".webp", ".ttf"}
-CACHE_DIRS = ("src", "afterglow", "fw1404", "fw1405")
+CACHE_DIRS = ("src", "afterglow", "fw1404", "fw1405", "launch")
 
 FILES = [
     "index.html",

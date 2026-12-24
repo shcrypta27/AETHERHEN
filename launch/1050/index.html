@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" manifest="../../aetherhen.appcache">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#03070e"><title>AETHERHEN v1.5 | PS4 10.50</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;color:#f4f7ff}
+#engine{position:fixed;inset:0;width:100%;height:100%;border:0;background:#000;z-index:0}
+#shell{position:fixed;z-index:2;inset:0;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 0%,rgba(12,40,74,.98),rgba(0,4,10,.985) 60%);font-family:Georgia,'Times New Roman',serif}
+header{padding:14px 24px;border-bottom:2px solid rgba(95,165,255,.78);background:#000a;display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:25px;font-weight:800;letter-spacing:1px}.brand span{color:#52b4ff}.meta{font:12px 'Courier New',monospace;color:#a8c9ec}
+main{width:min(92%,760px);margin:auto;padding:28px 0}.card{border:1px solid #5fa5ff;background:rgba(0,0,0,.9);box-shadow:0 8px 34px #000a;padding:28px;text-align:center;border-radius:6px}
+h1{margin:0 0 12px;color:#ffe84a;font-size:clamp(23px,4vw,34px)}#status{font:14px 'Courier New',monospace;color:#dcecff;min-height:22px}
+.track{height:8px;margin:18px 0;background:#142b45;border:1px solid #315d89}#fill{height:100%;width:4%;background:#279cff;transition:width .2s}
+#details{margin-top:16px;padding:12px;text-align:left;white-space:pre-wrap;overflow:auto;max-height:34vh;background:#050b13;border:1px solid #1b3c5e;color:#a9c5e2;font:11px/1.5 'Courier New',monospace}
+footer{padding:12px;text-align:center;border-top:1px solid #18395c;color:#7292b4;font:10px 'Courier New',monospace;letter-spacing:1px}
+</style></head>
+<body>
+<iframe id="engine" title="Firmware 10.50 execution engine" src="../../third_party/ps4aio/ps4aio-main/css/latest/index.html"></iframe>
+<div id="shell"><header><div class="brand">AETHER<span>HEN</span></div><div class="meta">PS4 10.50 · v1.5</div></header>
+<main><section class="card"><h1>AETHERHEN</h1><div id="status">Starting firmware 10.50 engine…</div><div class="track"><div id="fill"></div></div><div id="details">Loading the firmware-specific AETHERHEN route…</div></section></main>
+<footer>AETHERHEN · FIRMWARE-SPECIFIC ROUTE</footer></div>
+<script src="../launch.js"></script>
+</body></html>

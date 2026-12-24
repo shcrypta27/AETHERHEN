@@ -12,7 +12,9 @@ for the kernel stage and payload loader. If validation fails, nothing in the
 kernel has been touched and the page offers the Afterglow chain.
 
 ```text
-PS4 14.05             Dedicated TakeOffOxy route (not hardware-tested)\nPS4 14.04          Dedicated FW 14.04 route\nPS4 14.00 - 14.02   Combined Wobkot + Afterglow route (experimental)
+PS4 14.05             Dedicated mansoor0x/exlpo route (not hardware-tested)
+PS4 14.04             Dedicated FW 14.04 route
+PS4 14.00 - 14.02     Combined Wobkot + Afterglow route (experimental)
                     Afterglow route                         (separate route)
 PS4 12.00 - 13.52   Afterglow full chain
 PS4 9.00 - 11.52    Wobkot legacy (Lapse kernel)

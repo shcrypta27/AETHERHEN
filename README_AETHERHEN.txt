@@ -25,8 +25,9 @@ FIRMWARE ROUTING
   Afterglow route is also present.
 
 - PS4 14.04: dedicated route at fw1404/index.html.
-- PS4 14.05: dedicated route at fw1405/index.html using the supplied source
-  package. Static integration checks passed; no physical-console test was run.
+- PS4 14.05: dedicated route at fw1405/index.html using the supplied
+  mansoor0x/exlpo source files. Static integration checks passed; no
+  physical-console test was run.
 
 The firmware selector is a launcher, not a separate exploit. The selected
 page detects the actual PS4 firmware and uses its matching offsets and patch
