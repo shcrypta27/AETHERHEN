@@ -68,6 +68,9 @@ HTML_FILES = [
     "afterglow/index.html",
     "afterglow/jb.html",
     "afterglow/combined.html",
+    "fw1404/index.html",
+    "fw1404/h.html",
+    "fw1404/lite.html",
     "fw1405/index.html",
 ] + [f"launch/{fw}/index.html" for fw in ("900","903","904","950","951","960","1000","1001","1050","1070","1071","1100","1102","1150","1152","1200","1202","1250","1252","1300","1302","1304","1350","1352","1400","1402","1404","1405")]
 
@@ -198,7 +201,16 @@ def check_appcache(failures: list[str]) -> None:
             fail(f"root cache entry must be a relative same-origin path: {url}", failures)
             bad += 1
             continue
-        if url.startswith(("third_party/", "screenshots/")):
+        allowed_third_party = (
+            "third_party/ps4aio/ps4aio-main/900/",
+            "third_party/ps4aio/ps4aio-main/css/latest/",
+            "third_party/ps4aio/ps4aio-main/slopkit/latest/",
+            "third_party/ps4aio/ps4aio-main/pstation.png",
+        )
+        if url.startswith("screenshots/") or (
+            url.startswith("third_party/")
+            and not url.startswith(allowed_third_party)
+        ):
             fail(f"excluded directory was added to root cache: {url}", failures)
             bad += 1
             continue
@@ -208,13 +220,23 @@ def check_appcache(failures: list[str]) -> None:
             bad += 1
 
     expected = {"index.html", "legacy.html"}
-    extensions = {".html", ".js", ".css", ".bin", ".png", ".webp", ".ttf"}
-    for folder in ("src", "afterglow", "fw1404", "fw1405"):
+    extensions = {
+        ".html", ".js", ".mjs", ".css", ".bin", ".elf", ".png",
+        ".webp", ".jpg", ".jpeg", ".ttf", ".manifest", ".py",
+    }
+    cache_trees = (
+        "src", "afterglow", "fw1404", "fw1405", "launch",
+        "third_party/ps4aio/ps4aio-main/900",
+        "third_party/ps4aio/ps4aio-main/css/latest",
+        "third_party/ps4aio/ps4aio-main/slopkit/latest",
+    )
+    for folder in cache_trees:
         base = ROOT / folder
         if base.is_dir():
             for path in base.rglob("*"):
                 if path.is_file() and path.suffix.lower() in extensions:
                     expected.add(path.relative_to(ROOT).as_posix())
+    expected.add("third_party/ps4aio/ps4aio-main/pstation.png")
 
     missing = sorted(expected - normalized)
     for name in missing:
@@ -245,6 +267,7 @@ def check_appcache(failures: list[str]) -> None:
     fw_manifest = ROOT / "fw1404" / "cache.appcache"
     if fw_manifest.is_file():
         fw_section = "CACHE"
+        fw_entries: set[str] = set()
         for line in fw_manifest.read_text(encoding="utf-8").splitlines()[1:]:
             item = line.strip()
             if not item or item.startswith("#"):
@@ -257,14 +280,75 @@ def check_appcache(failures: list[str]) -> None:
                     fail(f"fw1404/cache.appcache has invalid inline comment/metadata: {item}", failures)
                     bad += 1
                     continue
+                fw_entries.add(item)
                 target_name = item.split("?", 1)[0].split("#", 1)[0]
                 if not (ROOT / "fw1404" / target_name).is_file():
                     fail(f"fw1404/cache.appcache references missing file: {item}", failures)
                     bad += 1
 
-    if bad == 0 and not missing:
-        ok(f"root Application Cache ({len(entries)} URL entries; third_party/screenshots excluded)")
+        # The AppCache list must cover the same local assets as the FW 14.04
+        # service-worker precache list. Query aliases used by module imports
+        # and Web Workers must also be listed exactly for legacy WebKit.
+        sw_text = (ROOT / "fw1404" / "sw.js").read_text(encoding="utf-8")
+        assets_match = re.search(r"var ASSETS = \[(.*?)\];", sw_text, re.S)
+        if not assets_match:
+            fail("fw1404/sw.js has no readable ASSETS list", failures)
+            bad += 1
+        else:
+            sw_assets = set(re.findall(r'["\']([^"\']+)["\']', assets_match.group(1)))
+            for asset in sw_assets:
+                normalized = asset[2:] if asset.startswith("./") else asset
+                if normalized in ("", "."):
+                    normalized = "index.html"
+                if normalized not in fw_entries:
+                    fail(f"fw1404/cache.appcache does not list service-worker asset: {normalized}", failures)
+                    bad += 1
 
+        fw_index = (ROOT / "fw1404" / "index.html").read_text(encoding="utf-8")
+        build_match = re.search(r'var BUILD = "([^"]+)"', fw_index)
+        fw_build = build_match.group(1) if build_match else ""
+        required_fw_urls = {
+            "index.html", "h.html", "lite.html", "host.js", "chain_afunix.js",
+            "host.js?v=" + fw_build, "chain_afunix.js?v=" + fw_build,
+            "core.js", "core.js?v=10", "mem.js", "int64.js",
+            "ps4_offsets.js", "ps4_offsets.js?v=fw1404_01",
+            "rpc_worker.js", "rpc_worker.js?v=fw1400_01", "payload.bin",
+            "patches/1404patch.bin", "patches/goldhen_1404.bin",
+            "stages/00_preflight.js", "stages/01_fire_bh.js", "stages/02_hen_def.js",
+            "fw14_patch_kexec_1404.js",
+        }
+        for url in sorted(required_fw_urls - fw_entries):
+            fail(f"fw1404/cache.appcache does not list required offline URL: {url}", failures)
+            bad += 1
+        if not fw_entries:
+            fail("fw1404/cache.appcache has no cached route assets", failures)
+            bad += 1
+
+    if bad == 0 and not missing:
+        ok(f"root Application Cache ({len(entries)} URL entries; only required legacy engine assets included)")
+
+
+
+def check_landing_ui(failures: list[str]) -> None:
+    page = (ROOT / "index.html").read_text(encoding="utf-8")
+    fw14 = re.search(r'<section class="group" aria-label="Firmware 14">(.*?)</section>', page, re.S)
+    versions = re.findall(r'aria-label="Select firmware ([0-9.]+)"', fw14.group(1)) if fw14 else []
+    if versions != ["14.00", "14.02", "14.04", "14.05"]:
+        fail(f"14.xx landing-page order is incorrect: {versions}", failures)
+    if "Apply update" in page or "Update Offline Cache" not in page:
+        fail("offline-cache update action label is incorrect", failures)
+    if "Legacy Wobkot / Lapse route" in page or "payload.bin before this route" in page:
+        fail("developer-only legacy payload note is still visible on the landing page", failures)
+    if page.find('id="safetyLogoButton"') > page.find("<main>") or "PSN Safety Info" not in page:
+        fail("PSN Safety Info is not available in the top bar", failures)
+    if "navigator.userAgent" not in page or "Start AETHERHEN for your PS4 (v" not in page:
+        fail("firmware auto-detection launch button is missing", failures)
+    if "setFirmwareButtonsReady" not in page or "Please wait until the offline cache reaches 100%" not in page:
+        fail("firmware links are not guarded until the offline cache is ready", failures)
+    if not re.search(r"\.firmware\s*\{[^}]*min-height:\s*68px", page, re.S):
+        fail("firmware buttons do not have the enlarged controller hit target", failures)
+    if not any(item.startswith("14.xx landing-page order") or item.startswith("offline-cache update action") or item.startswith("developer-only legacy") or item.startswith("PSN Safety Info") or item.startswith("firmware auto-detection") or item.startswith("firmware links are not guarded") or item.startswith("firmware buttons do not") for item in failures):
+        ok("landing-page UI (ordered firmware, cache gate, detection and safety access)")
 
 def check_fast_engine(failures: list[str]) -> None:
     result = subprocess.run(
@@ -461,6 +545,7 @@ def main() -> int:
     check_required(failures)
     check_html_refs(failures)
     check_appcache(failures)
+    check_landing_ui(failures)
     check_fast_engine(failures)
     check_cache_bust(failures)
     check_lock(failures)

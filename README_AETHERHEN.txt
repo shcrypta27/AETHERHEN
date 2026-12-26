@@ -1,4 +1,4 @@
-AETHERHEN v1.5 — COMPLETE PS4 HOST
+AETHERHEN v1.5.1 — COMPLETE PS4 HOST
 ======================================
 
 OVERVIEW
@@ -11,8 +11,8 @@ A listed route is not a guarantee of success on every console.
 SUPPORTED CONFIGURATION
 -----------------------
 - Target console: PlayStation 4
-- Firmware: 12.00, 12.02, 12.50, 12.52, 13.00, 13.02, 13.04, 13.50,
-  13.52, 14.00, 14.02, 14.04, 14.05
+- Firmware routes: 9.00–11.52, 12.00, 12.02, 12.50, 12.52, 13.00,
+  13.02, 13.04, 13.50, 13.52, 14.00, 14.02, 14.04, 14.05
 - Host computer: Windows 10/11 with Python 3
 - Network: PC and PS4 must be on the same local network
 - Browser entry point: the LAN URL printed by start.cmd / host.py
@@ -46,9 +46,13 @@ START THE WINDOWS HOST
 
 OFFLINE CACHE
 -------------
-This v1.5 package includes classic Application Cache manifests for compatible
-legacy PS4 browsers. Application Cache is deprecated and offline behavior is
-not guaranteed. After changing files, run:
+This v1.5.1 package includes classic Application Cache manifests for compatible
+legacy PS4 browsers. The root manifest covers the launcher, firmware start
+pages and selected legacy engine assets for 9.xx–11.xx. Afterglow and FW 14.04
+also have route-specific manifests; FW 14.04 assets are generated from its
+service-worker list. Wait until the cache reaches 100% before disconnecting the
+network. Application Cache is
+deprecated and offline behavior is not guaranteed. After changing files, run:
     py tools/manifest.py --write
     py tools/manifest.py --check
 Then test offline loading on the actual PS4 browser. A passing manifest check
@@ -67,8 +71,8 @@ From this folder, run:
 
 The first command checks required files, local HTML references, cache manifests,
 the vendored Afterglow lock, firmware routing, and JavaScript syntax when Node.js
-is available. In this supplied ZIP it is expected to report that
-src/ps4/payload.bin is missing; that file is not bundled. The second command checks that the local HTTP server can serve
+is available. In this supplied ZIP it should report that the optional legacy PS4 payload
+is present at src/ps4/payload.bin. The second command checks that the local HTTP server can serve
 the key pages and binary resources.
 
 If the Windows Python launcher "py" is unavailable, try:

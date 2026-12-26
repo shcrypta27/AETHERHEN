@@ -1,9 +1,9 @@
-# AETHERHEN v1.5 — PS4 WebKit host
+# AETHERHEN v1.5.1 — PS4 WebKit host
 
 Live copy: **https://odiecay.github.io/pwn/**  
 Source: **https://github.com/odiecay/pwn**
 
-AETHERHEN v1.5 is a PS4 browser-host package with firmware routes spanning **9.00–14.05**. The bundled Afterglow files list 12.00–14.02; older Wobkot/Lapse routes (9.00–11.52) include `src/ps4/payload.bin`, a byte-for-byte copy of the bundled GoldHEN v2.4b18.14 payload. A listed route is not a guarantee of success on every console.
+AETHERHEN v1.5.1 is a PS4 browser-host package with firmware routes spanning **9.00–14.05**. The bundled Afterglow files list 12.00–14.02; older Wobkot/Lapse routes (9.00–11.52) include `src/ps4/payload.bin`, a byte-for-byte copy of the bundled GoldHEN v2.4b18.14 payload. A listed route is not a guarantee of success on every console.
 
 The 14.02 path is the point of this build: it combines **Wobkot's WebKit
 primitive** with **Afterglow's kernel exploit**. The chain validates every
@@ -72,7 +72,7 @@ from the hub on a console the chain starts on its own.
   first, so the kernel context's page tables are warm.
 - The spray buffers default to 3 MiB with a self-tuning ladder (down to 1 MiB
   after memory-error reloads) and a one-shot 4 MiB rescue if the groom misses.
-- Classic Application Cache manifests are included for legacy PS4 browser offline caching. Browser support, cache quota and GitHub Pages MIME handling must be verified on the target console.
+- Classic Application Cache manifests cover the firmware start pages and the selected legacy engine assets used by 9.xx–11.xx, alongside the Afterglow and FW 14.04 route assets. The FW 14.04 manifest is generated from the service-worker asset list, including exact cache-busted script and worker URLs. Browser support, cache quota and GitHub Pages MIME handling must still be verified on the target console.
 - PS5 support files track upstream Wobkot (`src/ps5/impl.js` and `relapse.js`); PS5 is not exposed as a supported AETHERHEN menu option.
 - Added the safe self-test (`primitive-test.html`), diagnostics (`diag.html`),
   a no-cache HTTP server (`host.py`) and the maintenance checks under `tools/`.
@@ -94,8 +94,10 @@ from the hub on a console the chain starts on its own.
    On Windows you can also double-click `start.cmd`. The server prints the
    URL(s) to open, for example `http://192.168.1.50:8000/`.
 3. On the console, open the browser and go to that URL.
-4. The hub detects the console and, on PS4 14.x, redirects straight to the fast
-   path. There is no countdown: the chain starts immediately.
+4. Keep the network connected until the offline-cache indicator reaches 100%.
+   If the browser identifies a supported PS4 firmware, the hub highlights that
+   version and shows a matching **Start AETHERHEN** button. The button stays
+   unavailable until the active cache is ready; select it only after 100%.
 5. GoldHEN is the default payload and the choice is remembered in
    `localStorage`. To pick ps4-hen or no payload, open `?menu=1` on the hub,
    then **Choose payload**.
@@ -236,7 +238,7 @@ py tools/check.py
 ```
 
 `--apply` refuses to overwrite local changes unless `--force` is given.
-The v1.5 offline-cache patch restores classic Application Cache manifests. Rebuild and verify them with `py tools/manifest.py --write` and `py tools/manifest.py --check`. Application Cache is deprecated and behavior depends on the PS4 browser and host server.
+The v1.5.1 offline-cache patch restores classic Application Cache manifests. Rebuild and verify them with `py tools/manifest.py --write` and `py tools/manifest.py --check`. Application Cache is deprecated and behavior depends on the PS4 browser and host server.
 `tools/update_afterglow.py --apply` also regenerates `src/afterglow_fast.js`;
 if you change the generator, run `py tools/build_fast_engine.py --write`.
 

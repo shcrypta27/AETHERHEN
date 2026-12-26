@@ -1,16 +1,16 @@
-AETHERHEN v1.5 — PS4 BROWSER HOST
+AETHERHEN v1.5.1 — PS4 BROWSER HOST
 ================================
 
 OVERVIEW
 --------
-AETHERHEN v1.5 bundles browser-host routes for PS4 firmware 9.00–14.05.
+AETHERHEN v1.5.1 bundles browser-host routes for PS4 firmware 9.00–14.05.
 The Afterglow files list firmware 12.00–14.02. Older Wobkot/Lapse routes
-cover 9.00–11.52 but require a real, compatible payload at
+cover 9.00–11.52 and include the compatible payload file at
 src/ps4/payload.bin.
 
 FIRMWARE ROUTES
 ---------------
-- 9.00–11.52: legacy Wobkot/Lapse route; requires src/ps4/payload.bin.
+- 9.00–11.52: legacy Wobkot/Lapse route; src/ps4/payload.bin is included.
 - 12.00–13.52: Afterglow route.
 - 14.00–14.02: combined Wobkot + Afterglow route is included, along with
   the Afterglow route. Treat the combined route as experimental until it
@@ -27,10 +27,13 @@ verification on the intended PS4 firmware and hardware.
 
 OFFLINE CACHE
 -------------
-Classic Application Cache manifests include the root page and the firmware
-route assets, including 14.05. The local Windows host serves .appcache with
-the required text/cache-manifest MIME type. Application Cache is deprecated;
-offline operation is not guaranteed.
+Classic Application Cache manifests cover the root page, firmware start pages,
+and the legacy engine assets used by the 9.xx–11.xx routes. Afterglow and FW
+14.04 also have route-specific manifests; the FW 14.04 manifest is generated
+from its service-worker asset list and includes cache-busted script and worker
+URLs. The local Windows host serves .appcache with the required
+text/cache-manifest MIME type.
+Application Cache is deprecated; offline operation is not guaranteed.
 The PS4 must first load the site and resources successfully. Cache quota,
 manifest MIME type, GitHub Pages behavior and actual PS4 browser support can
 affect the result.

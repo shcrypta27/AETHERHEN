@@ -1,4 +1,4 @@
-AETHERHEN v1.5 — FW 14.05 INTEGRATION STATUS
+AETHERHEN v1.5.1 — FW 14.05 INTEGRATION STATUS
 
 The dedicated firmware 14.05 route is included at ./fw1405/index.html and
 remains registered as a separate route. The route now uses the supplied
