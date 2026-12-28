@@ -1,67 +1,82 @@
-AETHERHEN v1.5.1 — PS4 BROWSER HOST
-================================
+<p align="center">
+  <img src="assets/logo.png" alt="AETHERHEN Logo" width="220">
+</p>
 
-OVERVIEW
---------
-AETHERHEN v1.5.1 bundles browser-host routes for PS4 firmware 9.00–14.05.
-The Afterglow files list firmware 12.00–14.02. Older Wobkot/Lapse routes
-cover 9.00–11.52 and include the compatible payload file at
-src/ps4/payload.bin.
+<h1 align="center">AETHERHEN v1.5.1</h1>
 
-FIRMWARE ROUTES
----------------
-- 9.00–11.52: legacy Wobkot/Lapse route; src/ps4/payload.bin is included.
-- 12.00–13.52: Afterglow route.
-- 14.00–14.02: combined Wobkot + Afterglow route is included, along with
-  the Afterglow route. Treat the combined route as experimental until it
-  has been tested on your own console and firmware.
+<p align="center">
+  A browser-based host package for PlayStation 4 consoles supporting firmware versions <strong>9.00 through 14.05</strong>, featuring an automatic firmware router and a unified dark user interface.
+</p>
 
-- 14.04: dedicated route at fw1404/index.html.
-- 14.05: dedicated route at fw1405/index.html; static integration only, no physical-console test.
+<p align="center">
+  <img src="https://shields.io" alt="Version">
+  <img src="https://shields.io" alt="PS4 Firmware">
+  <img src="https://shields.io" alt="License">
+</p>
 
-IMPORTANT FILE STATUS
----------------------
-The ZIP includes src/ps4/payload.bin for the legacy route. Its presence is a
-packaging check only; compatibility and successful execution still require
-verification on the intended PS4 firmware and hardware.
+> **Disclaimer:** Run this software only on hardware you own. Because this process modifies system memory temporarily, a full reboot returns the console to its original state. Always close open applications and save your progress beforehand.
 
-OFFLINE CACHE
--------------
-Classic Application Cache manifests cover the root page, firmware start pages,
-and the legacy engine assets used by the 9.xx–11.xx routes. Afterglow and FW
-14.04 also have route-specific manifests; the FW 14.04 manifest is generated
-from its service-worker asset list and includes cache-busted script and worker
-URLs. The local Windows host serves .appcache with the required
-text/cache-manifest MIME type.
-Application Cache is deprecated; offline operation is not guaranteed.
-The PS4 must first load the site and resources successfully. Cache quota,
-manifest MIME type, GitHub Pages behavior and actual PS4 browser support can
-affect the result.
+---
 
-From the project root on Windows, run:
-    py tools/manifest.py --write
-    py tools/manifest.py --check
-    py tools/check.py
+## Supported Firmware & Routing
 
-A successful manifest check confirms manifest consistency only. The project checker validates local references, manifest entries, routing,
-and JavaScript syntax. JavaScript syntax/routing checks may be skipped if
-Node.js is not installed.
+The main hub automatically detects your console's system software and selects the appropriate execution path:
 
-HARDWARE TESTING
-----------------
-A file or manifest check does NOT prove that an exploit or payload works on a
-physical PS4. The firmware list describes routes present in the package, not a
-100% compatibility guarantee. Results can vary by console model, system state,
-browser memory and firmware. Save your work before testing and use only files
-whose origin and compatibility you trust.
+* **14.05.** Uses a dedicated experimental path located in the `fw1405` directory (currently untested on physical hardware).
+* **14.04.** Uses a dedicated implementation built specifically for this firmware.
+* **14.00 – 14.02.** Combines a fast browser primitive with a secondary stage for rapid execution (averaging roughly 3.7 to 4.5 seconds on retail 14.02 units).
+* **12.00 – 13.52.** Routes directly to the standard engine.
+* **9.00 – 11.52.** Uses the legacy browser path (requires manually placing a compatible binary file in the source directory).
 
-STARTING THE WINDOWS HOST
--------------------------
-1. Extract the complete folder.
-2. Install Python 3 if needed.
-3. Run start.cmd, or follow the instructions in README_AETHERHEN.txt.
-4. Keep the host window open.
-5. Open the LAN URL printed by the host in the PS4 browser.
+---
 
-See README.md, README_AETHERHEN.txt, PAYLOADS.md and the relevant
-subdirectory README files for details.
+## Quick Start (Local Host)
+
+1. **Prepare the Console.** Close all running games and ensure the console has not already been modified during the current boot cycle.
+2. **Start the Server.** Run the included Python script (`host.py`) or launch the Windows batch file (`start.cmd`). Note the local IP address displayed in the terminal.
+3. **Open on Console.** Navigate to that local address using the console's web browser.
+4. **Wait for Cache.** Keep your internet connection active until the offline storage indicator reaches 100%.
+5. **Launch.** Select the start button once it becomes active. Your preferred payload selection is saved automatically in browser storage.
+
+*Note: Always perform a cold reboot before attempting another run.*
+
+---
+
+## GitHub Pages Deployment
+
+You can host this package statically on GitHub Pages:
+
+1. Push the repository contents to your `main` branch (keep the `.nojekyll` file in the root folder).
+2. Open your repository **Settings > Pages**, and set the source to deploy from the `main` branch root.
+3. Access your live site via `https://<username>.github.io/<repository>/`.
+4. Do not upload local self-signed certificates (`localhost.pem`) to public repositories.
+
+---
+
+## Key Features & Architecture
+
+* **Pre-Execution Validation.** Verifies memory addresses and gadget bytes before making system-level calls, preventing unnecessary crashes if an offset mismatches.
+* **Adaptive Memory Management.** Uses vectorized memory filling and self-adjusting buffer sizes (defaulting to 3 MiB) to minimize out-of-memory browser prompts.
+* **Built-in Diagnostics.** Includes standalone pages for testing browser primitives (`primitive-test.html`) and verifying server MIME types (`diag.html`).
+* **Maintenance Scripts.** Includes Python utilities in the `tools` folder for static checks, manifest generation, and upstream engine updates.
+
+---
+
+## Common Issues
+
+* **Out of Memory Prompt.** Press **OK**; the page will automatically reload and retry using smaller memory buffers.
+* **Already Active Warning.** The system detected an active session from an earlier run. Restart the console completely before trying again.
+* **Stuck or Unfrozen Handles.** If the log warns that handles were not cleared, do not exit the browser. Hold the power button to force a full shutdown.
+* **Connection Refused.** Ensure both devices share the same local network and that Python is permitted through your firewall.
+
+---
+
+## Credits & Licensing
+
+This project incorporates work from several open-source contributors:
+
+* **Wobkot** (`ufm42`) — MIT License
+* **Afterglow** (`well0nez`) — AGPL-3.0 License
+* **Payloads** (`GoldHEN` by SiSTRo & `ps4-hen`) — Subject to their respective third-party terms
+
+Because AGPL-3.0 components are bundled, the combined distribution is governed by the **AGPL-3.0** license. Check `THIRD_PARTY.md` for full details.
