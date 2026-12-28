@@ -8,12 +8,6 @@
   A browser-based host package for PlayStation 4 consoles supporting firmware versions <strong>9.00 through 14.05</strong>, featuring an automatic firmware router and a unified dark user interface.
 </p>
 
-<p align="center">
-  <img src="https://shields.io" alt="Version">
-  <img src="https://shields.io" alt="PS4 Firmware">
-  <img src="https://shields.io" alt="License">
-</p>
-
 > **Disclaimer:** Run this software only on hardware you own. Because this process modifies system memory temporarily, a full reboot returns the console to its original state. Always close open applications and save your progress beforehand.
 
 ---
